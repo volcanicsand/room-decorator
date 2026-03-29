@@ -780,29 +780,28 @@ function spawnItem(item, e) {
   const room = document.getElementById('room');
   const rect = room.getBoundingClientRect();
   const el = createPlacedItem(item);
-  // Place on the floor (bottom area of the room)
-  const floorTop = rect.height * 0.72;
+  // Place on the floor (bottom 28% of room), centered
+  const cy = rect.height * 0.72 + rect.height * 0.14 - item.h / 2;
   const cx = rect.width / 2 - item.w / 2;
-  const cy = floorTop + (rect.height * 0.28 / 2) - item.h / 2;
   el.style.left = Math.max(0, Math.min(rect.width - item.w, cx)) + 'px';
   el.style.top  = Math.max(0, Math.min(rect.height - item.h, cy)) + 'px';
   room.appendChild(el);
-  startDrag(el, e);
+  selectItem(el);
+  // Don't auto-drag — item lands on floor, user drags from there
 }
 
 function spawnItemTouch(item, e) {
-  const touch = e.touches[0];
   const room = document.getElementById('room');
   const rect = room.getBoundingClientRect();
   const el = createPlacedItem(item);
-  // Place on the floor (bottom area of the room)
-  const floorTop = rect.height * 0.72;
+  // Place on the floor (bottom 28% of room), centered
+  const cy = rect.height * 0.72 + rect.height * 0.14 - item.h / 2;
   const cx = rect.width / 2 - item.w / 2;
-  const cy = floorTop + (rect.height * 0.28 / 2) - item.h / 2;
   el.style.left = Math.max(0, Math.min(rect.width - item.w, cx)) + 'px';
   el.style.top  = Math.max(0, Math.min(rect.height - item.h, cy)) + 'px';
   room.appendChild(el);
-  startDragTouch(el, e);
+  selectItem(el);
+  // Don't auto-drag — item lands on floor, user drags from there
 }
 
 function createPlacedItem(item) {
@@ -838,7 +837,7 @@ function restoreItem(data) {
   el.style.top = data.top + 'px';
   el.innerHTML = data.svgHtml.replace('<svg', `<svg width="${data.w}" height="${data.h}"`);
   if (data.hue) {
-    el.style.filter = `hue-rotate(${data.hue}deg) saturate(1.3)`;
+    el.style.filter = `grayscale(1) sepia(1) saturate(3) hue-rotate(${data.hue}deg) brightness(1.1)`;
     el.dataset.hue = data.hue;
   }
   el.addEventListener('mousedown', e => { e.stopPropagation(); selectItem(el); startDrag(el, e); });
@@ -938,7 +937,7 @@ function rotateSelected(deg) {
   const next = cur + deg;
   selectedEl.dataset.rotation = next;
   const hue = selectedEl.dataset.hue || 0;
-  selectedEl.style.filter = hue != 0 ? `hue-rotate(${hue}deg) saturate(1.3)` : '';
+  selectedEl.style.filter = hue != 0 ? `grayscale(1) sepia(1) saturate(3) hue-rotate(${hue}deg) brightness(1.1)` : '';
   selectedEl.style.transform = `rotate(${next}deg)`;
 }
 
@@ -987,7 +986,7 @@ function applyColorFromPicker() {
   if (!popupTarget) return;
   const color = document.getElementById('color-picker-input').value;
   const hue = hexToHueDeg(color);
-  popupTarget.style.filter = `hue-rotate(${hue}deg) saturate(1.4)`;
+  popupTarget.style.filter = `grayscale(1) sepia(1) saturate(3) hue-rotate(${hue}deg) brightness(1.1)`;
   popupTarget.dataset.hue = hue;
 }
 
@@ -1010,8 +1009,8 @@ function hexToHueDeg(hex) {
     else h=(r-g)/d+4;
     h*=60;
   }
-  // offset from pink baseline (~340deg)
-  return Math.round(h - 340 + 360) % 360;
+  // sepia filter baseline is ~30deg, subtract to target correct hue
+  return Math.round((h - 30 + 360) % 360);
 }
 
 function rgbToHex(c) {
