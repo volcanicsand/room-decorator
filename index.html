@@ -3,1622 +3,1176 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Penny's Room Decorator ✨</title>
+<title>Penny's House Decorator</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', Arial, sans-serif; background: #fdf0f8; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
 
-  body {
-    font-family: 'Segoe UI', Arial, sans-serif;
-    background: #fdf0f8;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
+/* HEADER */
+header {
+  background: linear-gradient(135deg, #ff6eb4, #c46ef5, #9b59b6);
+  padding: 10px 16px;
+  display: flex; align-items: center; justify-content: space-between;
+  box-shadow: 0 3px 12px rgba(180,60,180,0.35);
+  flex-shrink: 0; z-index: 100;
+}
+header h1 { color: white; font-size: 1.4rem; font-weight: 800; text-shadow: 0 2px 6px rgba(0,0,0,0.25); }
+.header-right { display: flex; gap: 8px; align-items: center; }
+.btn-header {
+  background: white; color: #c46ef5; border: none; border-radius: 20px;
+  padding: 7px 16px; font-size: 0.82rem; font-weight: 700; cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2); transition: all 0.2s;
+}
+.btn-header:hover { background: #f9e6ff; transform: translateY(-1px); }
+.btn-header.outside-btn { background: linear-gradient(135deg,#ffe066,#ffb347); color: #7a3a00; }
+.btn-header.outside-btn:hover { background: linear-gradient(135deg,#ffd700,#ffa020); }
+.btn-clear-h { background: rgba(255,255,255,0.2); color: white; border: 2px solid rgba(255,255,255,0.5); border-radius: 20px; padding: 6px 14px; font-size: 0.8rem; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+.btn-clear-h:hover { background: rgba(255,255,255,0.35); }
 
-  /* ===== HEADER ===== */
-  header {
-    background: linear-gradient(135deg, #ff6eb4, #c46ef5, #9b59b6);
-    padding: 12px 20px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    box-shadow: 0 3px 12px rgba(180,60,180,0.35);
-    flex-shrink: 0;
-    z-index: 100;
-  }
-  header h1 {
-    color: white;
-    font-size: 1.6rem;
-    font-weight: 800;
-    text-shadow: 0 2px 6px rgba(0,0,0,0.25);
-    letter-spacing: 0.5px;
-  }
-  .header-sparkles { font-size: 1.4rem; }
-  .header-right { display: flex; gap: 10px; align-items: center; }
+/* ROOM TABS */
+.room-tabs-bar {
+  background: white; border-bottom: 2px solid #f0d0f8;
+  display: flex; align-items: center; gap: 0; flex-shrink: 0;
+  overflow-x: auto; padding: 0 8px;
+}
+.room-tabs-bar::-webkit-scrollbar { height: 3px; }
+.room-tabs-bar::-webkit-scrollbar-thumb { background: #e0b0f0; border-radius: 2px; }
+.room-tab {
+  padding: 9px 16px; font-size: 0.78rem; font-weight: 700; color: #aaa;
+  cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap;
+  transition: all 0.18s; margin-bottom: -2px; user-select: none;
+}
+.room-tab:hover:not(.active) { color: #c46ef5; background: #fdf5ff; }
+.room-tab.active { color: #c46ef5; border-bottom-color: #c46ef5; background: #fdf5ff; }
 
-  .btn-save {
-    background: white;
-    color: #c46ef5;
-    border: none;
-    border-radius: 22px;
-    padding: 8px 20px;
-    font-size: 0.9rem;
-    font-weight: 700;
-    cursor: pointer;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
-    transition: all 0.2s;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .btn-save:hover { background: #f9e6ff; transform: translateY(-1px); box-shadow: 0 4px 14px rgba(0,0,0,0.2); }
+/* MAIN LAYOUT */
+.main { display: flex; flex: 1; overflow: hidden; }
 
-  .btn-clear {
-    background: rgba(255,255,255,0.2);
-    color: white;
-    border: 2px solid rgba(255,255,255,0.5);
-    border-radius: 22px;
-    padding: 7px 16px;
-    font-size: 0.85rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all 0.2s;
-  }
-  .btn-clear:hover { background: rgba(255,255,255,0.35); }
+/* FLOOR SELECTOR */
+.floor-panel {
+  width: 56px; background: white; border-right: 2px solid #f0d0f8;
+  display: flex; flex-direction: column; align-items: center;
+  padding: 12px 6px; gap: 8px; flex-shrink: 0;
+}
+.floor-label { font-size: 0.55rem; font-weight: 800; color: #c46ef5; text-transform: uppercase; letter-spacing: 0.5px; text-align: center; }
+.floor-btn {
+  width: 42px; height: 42px; border: 2px solid #e8d0f5; border-radius: 10px;
+  background: white; cursor: pointer; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 1px;
+  font-size: 0.6rem; font-weight: 800; color: #8855aa; transition: all 0.18s;
+}
+.floor-btn:hover { border-color: #c46ef5; background: #fdf0ff; }
+.floor-btn.active { border-color: #c46ef5; background: #f0d8ff; color: #6a10c0; box-shadow: 0 0 0 3px rgba(196,110,245,0.2); }
+.floor-btn .f-icon { font-size: 1rem; }
+.floor-divider { width: 30px; height: 2px; background: #f0d0f8; border-radius: 1px; }
 
-  /* ===== MAIN LAYOUT ===== */
-  .main {
-    display: flex;
-    flex: 1;
-    overflow: hidden;
-    height: calc(100vh - 60px);
-  }
+/* SIDEBAR */
+.sidebar {
+  width: 210px; background: white; border-right: 2px solid #f0d0f8;
+  display: flex; flex-direction: column; overflow: hidden; flex-shrink: 0;
+}
+.sidebar-tabs { display: flex; border-bottom: 2px solid #f0d0f8; flex-shrink: 0; }
+.sidebar-tab {
+  flex: 1; padding: 8px 2px; text-align: center; font-size: 0.62rem; font-weight: 700;
+  color: #aaa; cursor: pointer; transition: all 0.18s; border-bottom: 3px solid transparent;
+  margin-bottom: -2px; text-transform: uppercase; letter-spacing: 0.3px;
+}
+.sidebar-tab.active { color: #c46ef5; border-bottom-color: #c46ef5; background: #fdf5ff; }
+.sidebar-tab:hover:not(.active) { background: #fdf5ff; color: #d084f5; }
+.sidebar-content { flex: 1; overflow-y: auto; padding: 12px 10px; }
+.sidebar-content::-webkit-scrollbar { width: 4px; }
+.sidebar-content::-webkit-scrollbar-thumb { background: #e0b0f0; border-radius: 4px; }
+.sidebar-panel { display: none; }
+.sidebar-panel.active { display: block; }
 
-  /* ===== SIDEBAR ===== */
-  .sidebar {
-    width: 220px;
-    background: white;
-    border-right: 2px solid #f0d0f8;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    flex-shrink: 0;
-    box-shadow: 3px 0 12px rgba(180,60,180,0.08);
-  }
+.panel-title { font-size: 0.68rem; font-weight: 800; color: #b060d8; text-transform: uppercase; letter-spacing: 0.8px; margin: 10px 0 7px; }
+.panel-title:first-child { margin-top: 0; }
 
-  .sidebar-tabs {
-    display: flex;
-    border-bottom: 2px solid #f0d0f8;
-    flex-shrink: 0;
-  }
-  .sidebar-tab {
-    flex: 1;
-    padding: 9px 4px;
-    text-align: center;
-    font-size: 0.7rem;
-    font-weight: 700;
-    color: #aaa;
-    cursor: pointer;
-    transition: all 0.18s;
-    border-bottom: 3px solid transparent;
-    margin-bottom: -2px;
-    text-transform: uppercase;
-    letter-spacing: 0.4px;
-  }
-  .sidebar-tab.active {
-    color: #c46ef5;
-    border-bottom-color: #c46ef5;
-    background: #fdf5ff;
-  }
-  .sidebar-tab:hover:not(.active) { background: #fdf5ff; color: #d084f5; }
+/* Color swatches */
+.color-grid { display: grid; grid-template-columns: repeat(5,1fr); gap: 5px; margin-bottom: 10px; }
+.color-swatch {
+  width: 100%; aspect-ratio: 1; border-radius: 7px; cursor: pointer;
+  border: 2px solid transparent; transition: transform 0.15s, border-color 0.15s;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+}
+.color-swatch:hover { transform: scale(1.12); }
+.color-swatch.selected { border-color: #9b59b6; transform: scale(1.1); box-shadow: 0 0 0 3px rgba(155,89,182,0.3); }
 
-  .sidebar-content {
-    flex: 1;
-    overflow-y: auto;
-    padding: 14px 12px;
-  }
-  .sidebar-content::-webkit-scrollbar { width: 5px; }
-  .sidebar-content::-webkit-scrollbar-track { background: #fdf5ff; }
-  .sidebar-content::-webkit-scrollbar-thumb { background: #e0b0f0; border-radius: 4px; }
+/* Floor buttons */
+.floor-style-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+.floor-style-btn {
+  border: 2px solid #e8d0f5; border-radius: 8px; padding: 7px 4px 5px;
+  cursor: pointer; text-align: center; font-size: 0.62rem; font-weight: 700;
+  color: #8855aa; background: white; transition: all 0.18s;
+}
+.floor-style-btn:hover { border-color: #c46ef5; background: #fdf0ff; }
+.floor-style-btn.selected { border-color: #c46ef5; background: #f9e8ff; }
 
-  .sidebar-panel { display: none; }
-  .sidebar-panel.active { display: block; }
+/* Furniture grid */
+.furniture-cat-title {
+  font-size: 0.65rem; font-weight: 800; color: #c46ef5; text-transform: uppercase;
+  letter-spacing: 0.6px; margin: 10px 0 5px; padding-bottom: 3px; border-bottom: 1px solid #f0d8ff;
+}
+.furniture-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 7px; margin-bottom: 4px; }
+.furniture-item {
+  border: 2px solid #ead8f8; border-radius: 10px; padding: 7px 5px 5px;
+  cursor: pointer; text-align: center; background: white; transition: all 0.18s;
+  display: flex; flex-direction: column; align-items: center; gap: 3px; user-select: none;
+}
+.furniture-item:hover { border-color: #c46ef5; background: #fdf0ff; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(180,80,220,0.18); }
+.furniture-item .item-label { font-size: 0.58rem; font-weight: 700; color: #8855aa; }
+.furniture-item svg { pointer-events: none; }
 
-  .panel-section-title {
-    font-size: 0.72rem;
-    font-weight: 800;
-    color: #b060d8;
-    text-transform: uppercase;
-    letter-spacing: 0.8px;
-    margin: 10px 0 8px;
-  }
-  .panel-section-title:first-child { margin-top: 0; }
+/* Theme buttons */
+.theme-grid { display: flex; flex-direction: column; gap: 7px; }
+.theme-btn {
+  border: 2px solid #ead8f8; border-radius: 10px; padding: 9px 10px;
+  cursor: pointer; background: white; transition: all 0.18s; text-align: left;
+}
+.theme-btn:hover { border-color: #c46ef5; background: #fdf0ff; transform: translateX(3px); }
+.theme-btn .theme-name { font-size: 0.78rem; font-weight: 800; color: #7a28c0; }
+.theme-btn .theme-desc { font-size: 0.62rem; color: #aaa; margin-top: 2px; }
+.theme-dots { display: flex; gap: 3px; margin-top: 4px; }
+.tdot { width: 11px; height: 11px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.1); }
 
-  /* Color Swatches */
-  .color-grid {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 6px;
-    margin-bottom: 12px;
-  }
-  .color-swatch {
-    width: 100%;
-    aspect-ratio: 1;
-    border-radius: 8px;
-    cursor: pointer;
-    border: 2px solid transparent;
-    transition: transform 0.15s, border-color 0.15s;
-    box-shadow: 0 1px 4px rgba(0,0,0,0.15);
-  }
-  .color-swatch:hover { transform: scale(1.12); }
-  .color-swatch.selected { border-color: #9b59b6; transform: scale(1.1); box-shadow: 0 0 0 3px rgba(155,89,182,0.3); }
+/* Delete bar */
+.delete-bar { padding: 9px 10px; background: #fff0f8; border-top: 2px solid #f0d0f8; flex-shrink: 0; }
+.btn-delete {
+  width: 100%; background: linear-gradient(135deg,#ff6b8e,#ff3d6b); color: white;
+  border: none; border-radius: 9px; padding: 8px; font-size: 0.78rem; font-weight: 800;
+  cursor: pointer; opacity: 0.4; transition: all 0.2s; pointer-events: none;
+}
+.btn-delete.enabled { opacity: 1; pointer-events: all; }
+.btn-delete.enabled:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(255,61,107,0.4); }
 
-  /* Floor buttons */
-  .floor-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 7px;
-    margin-bottom: 12px;
-  }
-  .floor-btn {
-    border: 2px solid #e8d0f5;
-    border-radius: 10px;
-    padding: 8px 4px 6px;
-    cursor: pointer;
-    text-align: center;
-    font-size: 0.7rem;
-    font-weight: 700;
-    color: #8855aa;
-    background: white;
-    transition: all 0.18s;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-  }
-  .floor-btn:hover { border-color: #c46ef5; background: #fdf0ff; }
-  .floor-btn.selected { border-color: #c46ef5; background: #f9e8ff; color: #7a28c0; }
-  .floor-preview { width: 48px; height: 30px; border-radius: 5px; overflow: hidden; }
+/* ROOM AREA */
+.room-area {
+  flex: 1; display: flex; align-items: center; justify-content: center;
+  background: #f8eaff;
+  background-image: radial-gradient(circle at 20% 20%,rgba(255,200,240,0.4) 0%,transparent 50%),
+                    radial-gradient(circle at 80% 80%,rgba(200,180,255,0.4) 0%,transparent 50%);
+  overflow: hidden; position: relative; padding: 16px;
+}
 
-  /* Curtain colors */
-  .curtain-grid {
-    display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    gap: 5px;
-    margin-bottom: 4px;
-  }
-  .curtain-swatch {
-    width: 100%;
-    aspect-ratio: 1;
-    border-radius: 6px;
-    cursor: pointer;
-    border: 2px solid transparent;
-    transition: transform 0.15s;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.12);
-  }
-  .curtain-swatch:hover { transform: scale(1.12); }
-  .curtain-swatch.selected { border-color: #9b59b6; box-shadow: 0 0 0 3px rgba(155,89,182,0.3); }
+/* THE ROOM */
+#room {
+  position: relative; width: 680px; height: 500px;
+  flex-shrink: 0; overflow: hidden; border-radius: 4px;
+  box-shadow: 0 8px 40px rgba(100,0,140,0.25), 0 2px 10px rgba(0,0,0,0.15);
+}
+#room-wall { position: absolute; top:0;left:0;right:0; height:72%; transition: background-color 0.4s; background-color: #ffd6e8; }
+#room-wall-left { position:absolute;top:0;left:0;width:0;height:0;border-style:solid;border-width:0 0 360px 46px;border-color:transparent transparent rgba(0,0,0,0.08) transparent;z-index:5; }
+#room-wall-right { position:absolute;top:0;right:0;width:0;height:0;border-style:solid;border-width:0 46px 360px 0;border-color:transparent rgba(0,0,0,0.05) transparent transparent;z-index:5; }
+#room-floor { position:absolute;bottom:0;left:0;right:0;height:28%;transition:background 0.4s;z-index:2; }
+#room-baseboard { position:absolute;left:0;right:0;height:8px;background:rgba(255,255,255,0.5);top:72%;transform:translateY(-50%);z-index:3;box-shadow:0 1px 4px rgba(0,0,0,0.12); }
+#room-ceiling { position:absolute;top:0;left:0;right:0;height:6px;background:rgba(255,255,255,0.4);z-index:3; }
+#room-window { position:absolute;top:8%;left:50%;transform:translateX(-50%);width:120px;height:140px;z-index:4; }
+.window-frame { width:100%;height:100%;border:7px solid #c8a060;border-radius:4px 4px 0 0;background:linear-gradient(180deg,#c8e8ff 0%,#e8f8ff 60%,#b0d8f8 100%);position:relative;overflow:hidden;box-shadow:inset 0 2px 8px rgba(0,0,0,0.1),0 2px 8px rgba(0,0,0,0.15); }
+.window-frame::before { content:'';position:absolute;left:50%;top:0;bottom:0;width:5px;background:#c8a060;transform:translateX(-50%); }
+.window-frame::after { content:'';position:absolute;top:50%;left:0;right:0;height:5px;background:#c8a060;transform:translateY(-50%); }
+.window-shine { position:absolute;top:6px;left:8px;width:18px;height:55px;background:rgba(255,255,255,0.35);border-radius:9px;transform:rotate(-15deg); }
+.curtain-left,.curtain-right { position:absolute;top:-4px;width:30px;height:148px;border-radius:5px;z-index:2;transition:background-color 0.4s; }
+.curtain-left { left:-18px;background:#ff9ec8;clip-path:polygon(0 0,100% 0,80% 100%,0 100%); }
+.curtain-right { right:-18px;background:#ff9ec8;clip-path:polygon(0 0,100% 0,100% 100%,20% 100%); }
+.curtain-rod { position:absolute;top:-9px;left:-26px;right:-26px;height:7px;background:#a07840;border-radius:3px;z-index:3; }
+.curtain-rod::before,.curtain-rod::after { content:'';position:absolute;top:-3px;width:11px;height:11px;background:#d4a060;border-radius:50%; }
+.curtain-rod::before { left:-5px; } .curtain-rod::after { right:-5px; }
 
-  /* Furniture items */
-  .furniture-category-title {
-    font-size: 0.7rem;
-    font-weight: 800;
-    color: #c46ef5;
-    text-transform: uppercase;
-    letter-spacing: 0.6px;
-    margin: 12px 0 6px;
-    padding-bottom: 3px;
-    border-bottom: 1px solid #f0d8ff;
-  }
-  .furniture-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
-    margin-bottom: 6px;
-  }
-  .furniture-item {
-    border: 2px solid #ead8f8;
-    border-radius: 12px;
-    padding: 8px 6px 6px;
-    cursor: pointer;
-    text-align: center;
-    background: white;
-    transition: all 0.18s;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-    user-select: none;
-    -webkit-user-select: none;
-  }
-  .furniture-item:hover { border-color: #c46ef5; background: #fdf0ff; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(180,80,220,0.18); }
-  .furniture-item .item-label { font-size: 0.62rem; font-weight: 700; color: #8855aa; }
-  .furniture-item svg { pointer-events: none; }
+/* Floor patterns */
+.floor-wood { background-color:#c8843c;background-image:repeating-linear-gradient(90deg,transparent 0px,transparent 38px,rgba(0,0,0,0.08) 38px,rgba(0,0,0,0.08) 40px),repeating-linear-gradient(0deg,transparent 0px,transparent 18px,rgba(0,0,0,0.06) 18px,rgba(0,0,0,0.06) 19px); }
+.floor-carpet { background:#f0a0c0;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,0.08) 0px,rgba(255,255,255,0.08) 2px,transparent 2px,transparent 8px); }
+.floor-tiles { background-color:#f0f0f0;background-image:linear-gradient(45deg,#d8d8d8 25%,transparent 25%),linear-gradient(-45deg,#d8d8d8 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#d8d8d8 75%),linear-gradient(-45deg,transparent 75%,#d8d8d8 75%);background-size:30px 30px;background-position:0 0,0 15px,15px -15px,-15px 0; }
+.floor-grass { background:linear-gradient(180deg,#7ec850 0%,#5ab030 100%); }
+.floor-stone { background-color:#b0a898;background-image:repeating-linear-gradient(90deg,transparent 0,transparent 48px,rgba(0,0,0,0.07) 48px,rgba(0,0,0,0.07) 50px),repeating-linear-gradient(0deg,transparent 0,transparent 28px,rgba(0,0,0,0.05) 28px,rgba(0,0,0,0.05) 30px); }
+.floor-pink { background:#f9c8dc;background-image:repeating-linear-gradient(90deg,transparent 0,transparent 38px,rgba(255,255,255,0.15) 38px,rgba(255,255,255,0.15) 40px),repeating-linear-gradient(0deg,transparent 0,transparent 18px,rgba(255,255,255,0.1) 18px,rgba(255,255,255,0.1) 19px); }
 
-  /* Variant dots */
-  .variant-dots { display: flex; gap: 3px; justify-content: center; }
-  .vdot {
-    width: 8px; height: 8px; border-radius: 50%; cursor: pointer;
-    border: 1.5px solid rgba(0,0,0,0.1);
-    transition: transform 0.12s;
-  }
-  .vdot:hover { transform: scale(1.3); }
-  .vdot.active { border-color: #9b59b6; box-shadow: 0 0 0 2px rgba(155,89,182,0.35); }
+/* Placed furniture */
+.placed-item {
+  position: absolute; cursor: move; user-select: none; -webkit-user-select: none;
+  touch-action: none; transition: box-shadow 0.15s, outline 0.15s;
+  border-radius: 6px;
+}
+.placed-item:hover { outline: 2px dashed rgba(196,110,245,0.5); }
+.placed-item.selected { outline: 2px solid #c46ef5; box-shadow: 0 0 0 4px rgba(196,110,245,0.25); }
+.placed-item svg { display: block; pointer-events: none; }
 
-  /* Theme buttons */
-  .theme-grid {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .theme-btn {
-    border: 2px solid #ead8f8;
-    border-radius: 12px;
-    padding: 10px 12px;
-    cursor: pointer;
-    background: white;
-    transition: all 0.18s;
-    text-align: left;
-  }
-  .theme-btn:hover { border-color: #c46ef5; background: #fdf0ff; transform: translateX(3px); }
-  .theme-btn .theme-name { font-size: 0.82rem; font-weight: 800; color: #7a28c0; }
-  .theme-btn .theme-desc { font-size: 0.65rem; color: #aaa; margin-top: 2px; }
-  .theme-swatches { display: flex; gap: 4px; margin-top: 5px; }
-  .theme-dot { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.1); }
+/* COLOR CUSTOMIZER POPUP */
+#color-popup {
+  position: fixed; z-index: 9999; background: white; border-radius: 16px;
+  padding: 16px; box-shadow: 0 8px 40px rgba(100,0,140,0.3), 0 2px 10px rgba(0,0,0,0.15);
+  border: 2px solid #e8c0f8; min-width: 220px; display: none;
+}
+#color-popup h3 { font-size: 0.85rem; font-weight: 800; color: #7a28c0; margin-bottom: 12px; }
+#color-popup .preset-swatches { display: grid; grid-template-columns: repeat(6,1fr); gap: 5px; margin-bottom: 10px; }
+#color-popup .preset-swatch {
+  width: 100%; aspect-ratio: 1; border-radius: 6px; cursor: pointer;
+  border: 2px solid transparent; transition: transform 0.15s; box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+}
+#color-popup .preset-swatch:hover { transform: scale(1.15); }
+#color-popup .preset-swatch.selected { border-color: #9b59b6; }
+.popup-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.popup-row label { font-size: 0.72rem; font-weight: 700; color: #8855aa; }
+#color-picker-input { width: 40px; height: 30px; border: 2px solid #e0c8f8; border-radius: 6px; cursor: pointer; padding: 2px; }
+.popup-buttons { display: flex; gap: 6px; }
+.popup-btn {
+  flex: 1; border: none; border-radius: 8px; padding: 7px; font-size: 0.75rem; font-weight: 700; cursor: pointer; transition: all 0.18s;
+}
+.popup-btn-apply { background: linear-gradient(135deg,#c46ef5,#9b59b6); color: white; }
+.popup-btn-apply:hover { transform: translateY(-1px); box-shadow: 0 3px 10px rgba(155,89,182,0.4); }
+.popup-btn-close { background: #f0e8f8; color: #8855aa; }
+.popup-btn-close:hover { background: #e0d0f0; }
+.popup-btn-reset { background: #fff0f0; color: #cc4444; }
+.popup-btn-reset:hover { background: #ffe0e0; }
 
-  /* Delete bar */
-  .delete-bar {
-    padding: 10px 12px;
-    background: #fff0f8;
-    border-top: 2px solid #f0d0f8;
-    flex-shrink: 0;
-  }
-  .btn-delete {
-    width: 100%;
-    background: linear-gradient(135deg, #ff6b8e, #ff3d6b);
-    color: white;
-    border: none;
-    border-radius: 10px;
-    padding: 9px;
-    font-size: 0.82rem;
-    font-weight: 800;
-    cursor: pointer;
-    opacity: 0.4;
-    transition: all 0.2s;
-    pointer-events: none;
-  }
-  .btn-delete.enabled { opacity: 1; pointer-events: all; }
-  .btn-delete.enabled:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(255,61,107,0.4); }
+/* OUTSIDE VIEW */
+#outside-view {
+  display: none; position: absolute; inset: 0; z-index: 50;
+  background: linear-gradient(180deg,#87ceeb 0%,#b0e0f8 50%,#7ec850 100%);
+  align-items: center; justify-content: center; flex-direction: column;
+}
+#outside-view.visible { display: flex; }
+.outside-controls {
+  position: absolute; right: 16px; top: 16px; background: white; border-radius: 14px;
+  padding: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.15); min-width: 170px;
+  max-height: calc(100% - 32px); overflow-y: auto;
+}
+.outside-controls h3 { font-size: 0.78rem; font-weight: 800; color: #7a28c0; margin-bottom: 8px; }
+.ext-section { margin-bottom: 10px; }
+.ext-label { font-size: 0.62rem; font-weight: 700; color: #b060d8; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; }
+.ext-swatches { display: flex; flex-wrap: wrap; gap: 4px; }
+.ext-swatch {
+  width: 22px; height: 22px; border-radius: 5px; cursor: pointer;
+  border: 2px solid transparent; transition: transform 0.15s; box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+}
+.ext-swatch:hover { transform: scale(1.15); }
+.ext-swatch.selected { border-color: #9b59b6; }
+.ext-toggle-row { display: flex; gap: 5px; flex-wrap: wrap; }
+.ext-toggle {
+  padding: 4px 8px; border: 2px solid #e0d0f5; border-radius: 7px; font-size: 0.62rem;
+  font-weight: 700; color: #8855aa; cursor: pointer; background: white; transition: all 0.15s;
+}
+.ext-toggle:hover { border-color: #c46ef5; }
+.ext-toggle.active { border-color: #c46ef5; background: #f0d8ff; }
 
-  /* ===== ROOM AREA ===== */
-  .room-area {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #f8eaff;
-    background-image: radial-gradient(circle at 20% 20%, rgba(255,200,240,0.4) 0%, transparent 50%),
-                      radial-gradient(circle at 80% 80%, rgba(200,180,255,0.4) 0%, transparent 50%);
-    overflow: hidden;
-    position: relative;
-    padding: 20px;
-  }
-
-  /* ===== THE ROOM ===== */
-  #room {
-    position: relative;
-    width: 700px;
-    height: 520px;
-    flex-shrink: 0;
-    overflow: hidden;
-    border-radius: 4px;
-    box-shadow: 0 8px 40px rgba(100,0,140,0.25), 0 2px 10px rgba(0,0,0,0.15);
-  }
-
-  /* Back wall */
-  #room-wall {
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 72%;
-    transition: background-color 0.4s;
-    background-color: #ffd6e8;
-  }
-
-  /* Left side wall (perspective) */
-  #room-wall-left {
-    position: absolute;
-    top: 0; left: 0;
-    width: 0; height: 0;
-    border-style: solid;
-    border-width: 0 0 374px 48px;
-    border-color: transparent transparent rgba(0,0,0,0.08) transparent;
-    z-index: 5;
-  }
-
-  /* Right side wall (perspective) */
-  #room-wall-right {
-    position: absolute;
-    top: 0; right: 0;
-    width: 0; height: 0;
-    border-style: solid;
-    border-width: 0 48px 374px 0;
-    border-color: transparent rgba(0,0,0,0.05) transparent transparent;
-    z-index: 5;
-  }
-
-  /* Floor */
-  #room-floor {
-    position: absolute;
-    bottom: 0; left: 0; right: 0;
-    height: 28%;
-    transition: background 0.4s;
-    z-index: 2;
-  }
-
-  /* Floor/wall junction — baseboard */
-  #room-baseboard {
-    position: absolute;
-    left: 0; right: 0;
-    height: 8px;
-    background: rgba(255,255,255,0.5);
-    top: 72%;
-    transform: translateY(-50%);
-    z-index: 3;
-    box-shadow: 0 1px 4px rgba(0,0,0,0.12);
-  }
-
-  /* Ceiling line */
-  #room-ceiling {
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 6px;
-    background: rgba(255,255,255,0.4);
-    z-index: 3;
-  }
-
-  /* Window */
-  #room-window {
-    position: absolute;
-    top: 10%;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 130px;
-    height: 150px;
-    z-index: 4;
-  }
-  .window-frame {
-    width: 100%; height: 100%;
-    border: 8px solid #c8a060;
-    border-radius: 4px 4px 0 0;
-    background: linear-gradient(180deg, #c8e8ff 0%, #e8f8ff 60%, #b0d8f8 100%);
-    position: relative;
-    overflow: hidden;
-    box-shadow: inset 0 2px 8px rgba(0,0,0,0.1), 0 2px 8px rgba(0,0,0,0.15);
-  }
-  /* Cross divider */
-  .window-frame::before {
-    content: '';
-    position: absolute;
-    left: 50%; top: 0; bottom: 0;
-    width: 5px;
-    background: #c8a060;
-    transform: translateX(-50%);
-  }
-  .window-frame::after {
-    content: '';
-    position: absolute;
-    top: 50%; left: 0; right: 0;
-    height: 5px;
-    background: #c8a060;
-    transform: translateY(-50%);
-  }
-  /* Window sky shine */
-  .window-shine {
-    position: absolute;
-    top: 6px; left: 8px;
-    width: 20px; height: 60px;
-    background: rgba(255,255,255,0.35);
-    border-radius: 10px;
-    transform: rotate(-15deg);
-  }
-  /* Curtain left */
-  .curtain-left, .curtain-right {
-    position: absolute;
-    top: -4px;
-    width: 32px;
-    height: 155px;
-    border-radius: 6px;
-    z-index: 2;
-    transition: background-color 0.4s;
-  }
-  .curtain-left {
-    left: -20px;
-    background: #ff9ec8;
-    clip-path: polygon(0 0, 100% 0, 80% 100%, 0 100%);
-  }
-  .curtain-right {
-    right: -20px;
-    background: #ff9ec8;
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 20% 100%);
-  }
-  /* Curtain rod */
-  .curtain-rod {
-    position: absolute;
-    top: -10px; left: -28px; right: -28px;
-    height: 8px;
-    background: #a07840;
-    border-radius: 4px;
-    z-index: 3;
-  }
-  .curtain-rod::before, .curtain-rod::after {
-    content: '';
-    position: absolute;
-    top: -3px;
-    width: 12px; height: 12px;
-    background: #d4a060;
-    border-radius: 50%;
-  }
-  .curtain-rod::before { left: -6px; }
-  .curtain-rod::after { right: -6px; }
-
-  /* Floor patterns */
-  .floor-wood {
-    background-color: #c8843c;
-    background-image: repeating-linear-gradient(
-      90deg,
-      transparent 0px,
-      transparent 38px,
-      rgba(0,0,0,0.08) 38px,
-      rgba(0,0,0,0.08) 40px
-    ),
-    repeating-linear-gradient(
-      0deg,
-      transparent 0px,
-      transparent 18px,
-      rgba(0,0,0,0.06) 18px,
-      rgba(0,0,0,0.06) 19px
-    );
-  }
-  .floor-carpet {
-    background: #f0a0c0;
-    background-image: repeating-linear-gradient(
-      45deg,
-      rgba(255,255,255,0.08) 0px,
-      rgba(255,255,255,0.08) 2px,
-      transparent 2px,
-      transparent 8px
-    );
-  }
-  .floor-tiles {
-    background-color: #f0f0f0;
-    background-image:
-      linear-gradient(45deg, #d8d8d8 25%, transparent 25%),
-      linear-gradient(-45deg, #d8d8d8 25%, transparent 25%),
-      linear-gradient(45deg, transparent 75%, #d8d8d8 75%),
-      linear-gradient(-45deg, transparent 75%, #d8d8d8 75%);
-    background-size: 40px 40px;
-    background-position: 0 0, 0 20px, 20px -20px, -20px 0px;
-  }
-  .floor-pink-carpet {
-    background: #ffb8d8;
-    background-image: repeating-linear-gradient(
-      45deg,
-      rgba(255,255,255,0.1) 0px,
-      rgba(255,255,255,0.1) 2px,
-      transparent 2px,
-      transparent 6px
-    ),
-    repeating-linear-gradient(
-      -45deg,
-      rgba(255,160,200,0.2) 0px,
-      rgba(255,160,200,0.2) 2px,
-      transparent 2px,
-      transparent 6px
-    );
-  }
-
-  /* Placed furniture items */
-  .placed-item {
-    position: absolute;
-    cursor: grab;
-    z-index: 10;
-    user-select: none;
-    -webkit-user-select: none;
-    touch-action: none;
-    transition: filter 0.15s;
-  }
-  .placed-item:active { cursor: grabbing; }
-  .placed-item.selected {
-    filter: drop-shadow(0 0 8px rgba(196, 110, 245, 0.9)) drop-shadow(0 0 3px rgba(255,255,255,0.8));
-    z-index: 20;
-  }
-
-  /* Sparkle overlay on save */
-  .saving-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(255,220,255,0.7);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 9999;
-    font-size: 2rem;
-    font-weight: 900;
-    color: #9b00d4;
-    text-shadow: 0 2px 10px rgba(200,0,255,0.4);
-    animation: fadeInOut 1.8s ease forwards;
-  }
-  @keyframes fadeInOut {
-    0% { opacity: 0; }
-    20% { opacity: 1; }
-    80% { opacity: 1; }
-    100% { opacity: 0; }
-  }
-
-  /* Stars decoration */
-  .star-deco {
-    position: absolute;
-    pointer-events: none;
-    z-index: 1;
-    font-size: 1.2rem;
-    opacity: 0.4;
-    animation: twinkle 3s ease-in-out infinite;
-  }
-  @keyframes twinkle {
-    0%, 100% { opacity: 0.2; transform: scale(1); }
-    50% { opacity: 0.6; transform: scale(1.2); }
-  }
+/* Misc */
+.separator { width: 100%; height: 1px; background: #f0d0f8; margin: 8px 0; }
 </style>
 </head>
 <body>
 
 <!-- HEADER -->
 <header>
-  <div style="display:flex;align-items:center;gap:12px">
-    <span class="header-sparkles">✨</span>
-    <h1>Penny's Room Decorator</h1>
-    <span class="header-sparkles">🌸</span>
-  </div>
+  <h1>✨ Penny's House Decorator</h1>
   <div class="header-right">
-    <button class="btn-clear" onclick="clearRoom()">🗑 Clear Room</button>
-    <button class="btn-save" onclick="saveRoom()">
-      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-        <path d="M8 1v9M4 6l4 4 4-4M2 12h12v2H2z" stroke="#c46ef5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-      Save as Photo
-    </button>
+    <button class="btn-header outside-btn" onclick="toggleOutsideView()">🏠 Outside View</button>
+    <button class="btn-header" onclick="saveImage()">📸 Save Photo</button>
+    <button class="btn-clear-h" onclick="clearRoom()">Clear Room</button>
   </div>
 </header>
+
+<!-- ROOM TABS -->
+<div class="room-tabs-bar" id="room-tabs-bar">
+  <div class="room-tab active" data-room="bedroom" onclick="switchRoom('bedroom',this)">🛏️ Bedroom</div>
+  <div class="room-tab" data-room="living" onclick="switchRoom('living',this)">🛋️ Living Room</div>
+  <div class="room-tab" data-room="kitchen" onclick="switchRoom('kitchen',this)">🍳 Kitchen</div>
+  <div class="room-tab" data-room="bathroom" onclick="switchRoom('bathroom',this)">🛁 Bathroom</div>
+  <div class="room-tab" data-room="garden" onclick="switchRoom('garden',this)">🌸 Garden</div>
+</div>
 
 <!-- MAIN -->
 <div class="main">
 
+  <!-- FLOOR SELECTOR -->
+  <div class="floor-panel">
+    <div class="floor-label">Floor</div>
+    <div class="floor-btn active" id="fbtn-2" onclick="switchFloor(2)">
+      <span class="f-icon">⬆️</span><span>2</span>
+    </div>
+    <div class="floor-divider"></div>
+    <div class="floor-btn" id="fbtn-1" onclick="switchFloor(1)">
+      <span class="f-icon">⬇️</span><span>1</span>
+    </div>
+  </div>
+
   <!-- SIDEBAR -->
   <div class="sidebar">
     <div class="sidebar-tabs">
-      <div class="sidebar-tab active" onclick="switchTab('walls')" id="tab-walls">Walls</div>
-      <div class="sidebar-tab" onclick="switchTab('floor')" id="tab-floor">Floor</div>
-      <div class="sidebar-tab" onclick="switchTab('furniture')" id="tab-furniture">Items</div>
-      <div class="sidebar-tab" onclick="switchTab('themes')" id="tab-themes">Themes</div>
+      <div class="sidebar-tab active" onclick="showSideTab('furniture',this)">Furniture</div>
+      <div class="sidebar-tab" onclick="showSideTab('room',this)">Room</div>
+      <div class="sidebar-tab" onclick="showSideTab('themes',this)">Themes</div>
     </div>
-
     <div class="sidebar-content">
-
-      <!-- WALLS PANEL -->
-      <div class="sidebar-panel active" id="panel-walls">
-        <div class="panel-section-title">Wall Color</div>
-        <div class="color-grid" id="wall-colors">
-          <div class="color-swatch selected" style="background:#ffd6e8" data-color="#ffd6e8" onclick="setWallColor(this)" title="Pink"></div>
-          <div class="color-swatch" style="background:#f0d0f8" data-color="#f0d0f8" onclick="setWallColor(this)" title="Lavender"></div>
-          <div class="color-swatch" style="background:#c8e8d8" data-color="#c8e8d8" onclick="setWallColor(this)" title="Mint"></div>
-          <div class="color-swatch" style="background:#fff8c0" data-color="#fff8c0" onclick="setWallColor(this)" title="Yellow"></div>
-          <div class="color-swatch" style="background:#c8dff8" data-color="#c8dff8" onclick="setWallColor(this)" title="Blue"></div>
-          <div class="color-swatch" style="background:#ffffff" data-color="#ffffff" onclick="setWallColor(this)" title="White"></div>
-          <div class="color-swatch" style="background:#e0e0e0" data-color="#e0e0e0" onclick="setWallColor(this)" title="Grey"></div>
-          <div class="color-swatch" style="background:#f5e6c8" data-color="#f5e6c8" onclick="setWallColor(this)" title="Beige"></div>
-          <div class="color-swatch" style="background:#ffcab4" data-color="#ffcab4" onclick="setWallColor(this)" title="Coral"></div>
-          <div class="color-swatch" style="background:#b8d8b8" data-color="#b8d8b8" onclick="setWallColor(this)" title="Sage"></div>
-        </div>
-
-        <div class="panel-section-title">Curtain Color</div>
-        <div class="curtain-grid" id="curtain-colors">
-          <div class="curtain-swatch selected" style="background:#ff9ec8" data-color="#ff9ec8" onclick="setCurtainColor(this)"></div>
-          <div class="curtain-swatch" style="background:#d4a0f8" data-color="#d4a0f8" onclick="setCurtainColor(this)"></div>
-          <div class="curtain-swatch" style="background:#a8d8f8" data-color="#a8d8f8" onclick="setCurtainColor(this)"></div>
-          <div class="curtain-swatch" style="background:#a8e8c8" data-color="#a8e8c8" onclick="setCurtainColor(this)"></div>
-          <div class="curtain-swatch" style="background:#fff0a0" data-color="#fff0a0" onclick="setCurtainColor(this)"></div>
-          <div class="curtain-swatch" style="background:#f8c8a0" data-color="#f8c8a0" onclick="setCurtainColor(this)"></div>
-          <div class="curtain-swatch" style="background:#ffffff" data-color="#ffffff" onclick="setCurtainColor(this)"></div>
-          <div class="curtain-swatch" style="background:#c8c8c8" data-color="#c8c8c8" onclick="setCurtainColor(this)"></div>
-          <div class="curtain-swatch" style="background:#e87878" data-color="#e87878" onclick="setCurtainColor(this)"></div>
-          <div class="curtain-swatch" style="background:#60a8a8" data-color="#60a8a8" onclick="setCurtainColor(this)"></div>
-          <div class="curtain-swatch" style="background:#8888c8" data-color="#8888c8" onclick="setCurtainColor(this)"></div>
-          <div class="curtain-swatch" style="background:#c88840" data-color="#c88840" onclick="setCurtainColor(this)"></div>
-        </div>
+      <div class="sidebar-panel active" id="panel-furniture">
+        <!-- filled by JS -->
       </div>
-
-      <!-- FLOOR PANEL -->
-      <div class="sidebar-panel" id="panel-floor">
-        <div class="panel-section-title">Floor Type</div>
-        <div class="floor-grid">
-          <div class="floor-btn selected" onclick="setFloor('wood', this)">
-            <div class="floor-preview floor-wood"></div>
-            <span>Wood</span>
-          </div>
-          <div class="floor-btn" onclick="setFloor('carpet', this)">
-            <div class="floor-preview floor-carpet"></div>
-            <span>Carpet</span>
-          </div>
-          <div class="floor-btn" onclick="setFloor('tiles', this)">
-            <div class="floor-preview floor-tiles"></div>
-            <span>Tiles</span>
-          </div>
-          <div class="floor-btn" onclick="setFloor('pink-carpet', this)">
-            <div class="floor-preview floor-pink-carpet"></div>
-            <span>Pink Carpet</span>
-          </div>
-        </div>
+      <div class="sidebar-panel" id="panel-room">
+        <div class="panel-title">Wall Color</div>
+        <div class="color-grid" id="wall-colors"></div>
+        <div class="separator"></div>
+        <div class="panel-title">Floor Style</div>
+        <div class="floor-style-grid" id="floor-styles"></div>
+        <div class="separator"></div>
+        <div class="panel-title">Curtain Color</div>
+        <div class="color-grid" id="curtain-colors"></div>
       </div>
-
-      <!-- FURNITURE PANEL -->
-      <div class="sidebar-panel" id="panel-furniture">
-        <div id="furniture-list"></div>
-      </div>
-
-      <!-- THEMES PANEL -->
       <div class="sidebar-panel" id="panel-themes">
-        <div class="panel-section-title">Room Themes</div>
-        <div class="theme-grid" id="theme-grid"></div>
+        <div class="panel-title">Room Themes</div>
+        <div class="theme-grid" id="themes-list"></div>
       </div>
-
     </div>
-
-    <!-- DELETE BAR -->
     <div class="delete-bar">
-      <button class="btn-delete" id="btn-delete" onclick="deleteSelected()">✕ Remove Selected Item</button>
+      <div style="display:flex;gap:6px;margin-bottom:6px;">
+        <button class="btn-delete" id="btn-rotate-l" onclick="rotateSelected(-15)" style="background:linear-gradient(135deg,#7ec8e3,#4aa8d8);">↺ Rotate</button>
+        <button class="btn-delete" id="btn-rotate-r" onclick="rotateSelected(15)" style="background:linear-gradient(135deg,#7ec8e3,#4aa8d8);">↻ Rotate</button>
+      </div>
+      <button class="btn-delete" id="btn-delete" onclick="deleteSelected()">🗑️ Remove Selected</button>
     </div>
   </div>
 
   <!-- ROOM AREA -->
-  <div class="room-area">
+  <div class="room-area" id="room-area">
     <div id="room">
       <div id="room-wall"></div>
       <div id="room-wall-left"></div>
       <div id="room-wall-right"></div>
+      <div id="room-floor" class="floor-wood"></div>
+      <div id="room-baseboard"></div>
       <div id="room-ceiling"></div>
-
-      <!-- Window -->
       <div id="room-window">
         <div class="window-frame">
           <div class="window-shine"></div>
         </div>
-        <div class="curtain-left" id="curtain-left"></div>
-        <div class="curtain-right" id="curtain-right"></div>
+        <div class="curtain-left" id="curtain-l"></div>
+        <div class="curtain-right" id="curtain-r"></div>
         <div class="curtain-rod"></div>
       </div>
+      <!-- placed items go here -->
+    </div>
 
-      <div id="room-baseboard"></div>
-      <div id="room-floor" class="floor-wood"></div>
+    <!-- OUTSIDE VIEW OVERLAY -->
+    <div id="outside-view">
+      <svg id="house-svg" width="480" height="400" viewBox="0 0 480 400" xmlns="http://www.w3.org/2000/svg">
+        <!-- drawn by JS -->
+      </svg>
+      <div class="outside-controls">
+        <h3>Customize Exterior</h3>
+        <div class="ext-section">
+          <div class="ext-label">Wall Color</div>
+          <div class="ext-swatches" id="ext-wall-colors"></div>
+        </div>
+        <div class="ext-section">
+          <div class="ext-label">Roof Color</div>
+          <div class="ext-swatches" id="ext-roof-colors"></div>
+        </div>
+        <div class="ext-section">
+          <div class="ext-label">Door Color</div>
+          <div class="ext-swatches" id="ext-door-colors"></div>
+        </div>
+        <div class="ext-section">
+          <div class="ext-label">Curtain Color</div>
+          <div class="ext-swatches" id="ext-curtain-colors"></div>
+        </div>
+        <div class="ext-section">
+          <div class="ext-label">Extras</div>
+          <div class="ext-toggle-row">
+            <div class="ext-toggle active" id="tog-chimney" onclick="toggleExt('chimney')">Chimney</div>
+            <div class="ext-toggle active" id="tog-fence" onclick="toggleExt('fence')">Fence</div>
+            <div class="ext-toggle active" id="tog-flowers" onclick="toggleExt('flowers')">Flowers</div>
+            <div class="ext-toggle" id="tog-mailbox" onclick="toggleExt('mailbox')">Mailbox</div>
+          </div>
+        </div>
+        <button class="popup-btn popup-btn-close" style="width:100%;margin-top:6px" onclick="toggleOutsideView()">Back Inside</button>
+      </div>
     </div>
   </div>
 </div>
 
+<!-- COLOR CUSTOMIZER POPUP -->
+<div id="color-popup">
+  <h3>🎨 Customize Color</h3>
+  <div class="preset-swatches" id="popup-presets"></div>
+  <div class="popup-row">
+    <label>Custom:</label>
+    <input type="color" id="color-picker-input" value="#ff9ec8">
+  </div>
+  <div class="popup-buttons">
+    <button class="popup-btn popup-btn-apply" onclick="applyColorFromPicker()">Apply</button>
+    <button class="popup-btn popup-btn-reset" onclick="resetItemColor()">Reset</button>
+    <button class="popup-btn popup-btn-close" onclick="closeColorPopup()">Close</button>
+  </div>
+</div>
+
 <script>
-// ===================================================
-// STATE
-// ===================================================
-let selectedItem = null;
-let placedItems = [];
-let nextId = 1;
+// ============================================================
+//  STATE
+// ============================================================
+let currentFloor = 2;
+let currentRoom = 'bedroom';
+let selectedEl = null;
+let dragEl = null, dragOffX = 0, dragOffY = 0;
+let itemCounter = 0;
 
-const ROOM_W = 700;
-const ROOM_H = 520;
-const FLOOR_Y = ROOM_H * 0.72; // where floor starts
-
-// ===================================================
-// FURNITURE DEFINITIONS
-// SVG drawers for each piece of furniture
-// ===================================================
-
-function svgBed(color1, color2) {
-  // color1 = headboard/frame, color2 = blanket
-  return `<svg width="80" height="54" viewBox="0 0 80 54">
-    <!-- frame -->
-    <rect x="2" y="28" width="76" height="22" rx="3" fill="${color1}" stroke="${shade(color1,-30)}" stroke-width="1.5"/>
-    <!-- headboard -->
-    <rect x="2" y="8" width="14" height="44" rx="4" fill="${color1}" stroke="${shade(color1,-30)}" stroke-width="1.5"/>
-    <!-- footboard -->
-    <rect x="64" y="18" width="14" height="34" rx="4" fill="${color1}" stroke="${shade(color1,-30)}" stroke-width="1.5"/>
-    <!-- mattress -->
-    <rect x="14" y="24" width="52" height="22" rx="3" fill="#f8f0f0" stroke="#ddd" stroke-width="1"/>
-    <!-- blanket -->
-    <rect x="14" y="24" width="52" height="16" rx="3" fill="${color2}" stroke="${shade(color2,-20)}" stroke-width="1"/>
-    <!-- blanket fold -->
-    <rect x="14" y="35" width="52" height="5" rx="1" fill="${shade(color2,-10)}" opacity="0.6"/>
-    <!-- pillow -->
-    <rect x="16" y="26" width="20" height="12" rx="4" fill="white" stroke="#e0d8d8" stroke-width="1"/>
-    <rect x="38" y="26" width="20" height="12" rx="4" fill="white" stroke="#e0d8d8" stroke-width="1"/>
-    <!-- legs -->
-    <rect x="6" y="48" width="5" height="6" rx="1" fill="${shade(color1,-40)}"/>
-    <rect x="68" y="48" width="5" height="6" rx="1" fill="${shade(color1,-40)}"/>
-  </svg>`;
+// roomState[floor][roomType] = { wallColor, floorClass, curtainColor, items: [] }
+const roomState = {};
+for (let f = 1; f <= 2; f++) {
+  roomState[f] = {};
+  ['bedroom','living','kitchen','bathroom','garden'].forEach(r => {
+    roomState[f][r] = { wallColor: null, floorClass: null, curtainColor: null, items: [] };
+  });
 }
 
-function svgDesk(color1) {
-  return `<svg width="72" height="48" viewBox="0 0 72 48">
-    <!-- surface -->
-    <rect x="2" y="12" width="68" height="8" rx="3" fill="${color1}" stroke="${shade(color1,-30)}" stroke-width="1.5"/>
-    <!-- left leg -->
-    <rect x="4" y="20" width="8" height="24" rx="2" fill="${color1}" stroke="${shade(color1,-30)}" stroke-width="1.5"/>
-    <!-- right leg -->
-    <rect x="60" y="20" width="8" height="24" rx="2" fill="${color1}" stroke="${shade(color1,-30)}" stroke-width="1.5"/>
-    <!-- drawer unit -->
-    <rect x="36" y="20" width="22" height="18" rx="2" fill="${shade(color1,-15)}" stroke="${shade(color1,-35)}" stroke-width="1.2"/>
-    <rect x="38" y="22" width="18" height="6" rx="1" fill="${shade(color1,-8)}" stroke="${shade(color1,-30)}" stroke-width="1"/>
-    <circle cx="47" cy="25" r="1.5" fill="${shade(color1,-50)}"/>
-    <rect x="38" y="30" width="18" height="6" rx="1" fill="${shade(color1,-8)}" stroke="${shade(color1,-30)}" stroke-width="1"/>
-    <circle cx="47" cy="33" r="1.5" fill="${shade(color1,-50)}"/>
-    <!-- items on desk -->
-    <rect x="8" y="6" width="6" height="8" rx="1" fill="#4a9eff" opacity="0.7"/>
-    <rect x="16" y="8" width="5" height="6" rx="1" fill="#ff6eb4" opacity="0.7"/>
-    <rect x="23" y="9" width="4" height="5" rx="1" fill="#9b59b6" opacity="0.7"/>
-  </svg>`;
-}
+// Outside state
+const extState = {
+  wallColor: '#f5deb3', roofColor: '#c0392b', doorColor: '#8B4513',
+  curtainColor: '#ff9ec8', chimney: true, fence: true, flowers: true, mailbox: false
+};
 
-function svgBookshelf(color1) {
-  return `<svg width="56" height="72" viewBox="0 0 56 72">
-    <!-- frame -->
-    <rect x="2" y="2" width="52" height="68" rx="3" fill="${color1}" stroke="${shade(color1,-30)}" stroke-width="1.5"/>
-    <!-- back panel -->
-    <rect x="5" y="5" width="46" height="62" rx="2" fill="${shade(color1,-8)}"/>
-    <!-- shelf 1 -->
-    <rect x="4" y="22" width="48" height="4" rx="1" fill="${color1}" stroke="${shade(color1,-30)}" stroke-width="1"/>
-    <!-- shelf 2 -->
-    <rect x="4" y="42" width="48" height="4" rx="1" fill="${color1}" stroke="${shade(color1,-30)}" stroke-width="1"/>
-    <!-- books row 1 -->
-    <rect x="7" y="7" width="6" height="15" rx="1" fill="#ff6eb4"/>
-    <rect x="14" y="9" width="5" height="13" rx="1" fill="#4a9eff"/>
-    <rect x="20" y="7" width="7" height="15" rx="1" fill="#ffd700"/>
-    <rect x="28" y="9" width="5" height="13" rx="1" fill="#7ec850"/>
-    <rect x="34" y="7" width="6" height="15" rx="1" fill="#ff8c42"/>
-    <rect x="41" y="8" width="7" height="14" rx="1" fill="#c46ef5"/>
-    <!-- books row 2 -->
-    <rect x="7" y="27" width="5" height="15" rx="1" fill="#60c8e8"/>
-    <rect x="13" y="27" width="7" height="15" rx="1" fill="#ff9ec8"/>
-    <rect x="21" y="28" width="5" height="14" rx="1" fill="#a8d058"/>
-    <rect x="27" y="27" width="6" height="15" rx="1" fill="#f5a0c8"/>
-    <rect x="34" y="28" width="5" height="14" rx="1" fill="#4a9eff"/>
-    <rect x="40" y="27" width="8" height="15" rx="1" fill="#ffb347"/>
-    <!-- books row 3 -->
-    <rect x="7" y="47" width="7" height="15" rx="1" fill="#c46ef5"/>
-    <rect x="15" y="48" width="5" height="14" rx="1" fill="#ff6eb4"/>
-    <rect x="21" y="47" width="6" height="15" rx="1" fill="#4a9eff"/>
-    <rect x="28" y="48" width="5" height="14" rx="1" fill="#ffd700"/>
-    <rect x="34" y="47" width="7" height="15" rx="1" fill="#7ec850"/>
-    <rect x="42" y="48" width="6" height="14" rx="1" fill="#ff8c42"/>
-  </svg>`;
-}
+// ============================================================
+//  ROOM DEFAULTS
+// ============================================================
+const roomDefaults = {
+  bedroom:  { wallColor: '#ffd6e8', floorClass: 'floor-carpet',  curtainColor: '#ff9ec8' },
+  living:   { wallColor: '#e8f0ff', floorClass: 'floor-wood',    curtainColor: '#a0c4ff' },
+  kitchen:  { wallColor: '#fffde8', floorClass: 'floor-tiles',   curtainColor: '#ffe066' },
+  bathroom: { wallColor: '#e0f8ff', floorClass: 'floor-tiles',   curtainColor: '#80d8ff' },
+  garden:   { wallColor: '#c8f0c0', floorClass: 'floor-grass',   curtainColor: '#a0e080' },
+};
 
-function svgCouch(color1, color2) {
-  return `<svg width="88" height="52" viewBox="0 0 88 52">
-    <!-- main body -->
-    <rect x="8" y="18" width="72" height="26" rx="6" fill="${color1}" stroke="${shade(color1,-25)}" stroke-width="1.5"/>
-    <!-- back cushion area -->
-    <rect x="8" y="10" width="72" height="14" rx="5" fill="${shade(color1,-10)}" stroke="${shade(color1,-25)}" stroke-width="1.5"/>
-    <!-- left arm -->
-    <rect x="2" y="14" width="10" height="28" rx="5" fill="${shade(color1,-15)}" stroke="${shade(color1,-30)}" stroke-width="1.5"/>
-    <!-- right arm -->
-    <rect x="76" y="14" width="10" height="28" rx="5" fill="${shade(color1,-15)}" stroke="${shade(color1,-30)}" stroke-width="1.5"/>
-    <!-- seat cushion left -->
-    <rect x="10" y="22" width="30" height="18" rx="4" fill="${color2}" stroke="${shade(color2,-20)}" stroke-width="1"/>
-    <!-- seat cushion right -->
-    <rect x="48" y="22" width="30" height="18" rx="4" fill="${color2}" stroke="${shade(color2,-20)}" stroke-width="1"/>
-    <!-- cushion seam -->
-    <line x1="44" y1="22" x2="44" y2="40" stroke="${shade(color1,-20)}" stroke-width="1.5"/>
-    <!-- legs -->
-    <rect x="10" y="42" width="6" height="8" rx="2" fill="${shade(color1,-40)}"/>
-    <rect x="72" y="42" width="6" height="8" rx="2" fill="${shade(color1,-40)}"/>
-    <rect x="30" y="42" width="5" height="6" rx="1" fill="${shade(color1,-40)}"/>
-    <rect x="53" y="42" width="5" height="6" rx="1" fill="${shade(color1,-40)}"/>
-  </svg>`;
-}
-
-function svgDresser(color1) {
-  return `<svg width="60" height="68" viewBox="0 0 60 68">
-    <!-- body -->
-    <rect x="2" y="2" width="56" height="60" rx="4" fill="${color1}" stroke="${shade(color1,-30)}" stroke-width="1.5"/>
-    <!-- top surface shine -->
-    <rect x="2" y="2" width="56" height="6" rx="4" fill="${shade(color1,15)}" opacity="0.5"/>
-    <!-- drawer 1 -->
-    <rect x="6" y="10" width="48" height="12" rx="2" fill="${shade(color1,-12)}" stroke="${shade(color1,-35)}" stroke-width="1"/>
-    <rect x="22" y="15" width="16" height="3" rx="1.5" fill="${shade(color1,-50)}"/>
-    <!-- drawer 2 -->
-    <rect x="6" y="25" width="48" height="12" rx="2" fill="${shade(color1,-12)}" stroke="${shade(color1,-35)}" stroke-width="1"/>
-    <rect x="22" y="30" width="16" height="3" rx="1.5" fill="${shade(color1,-50)}"/>
-    <!-- drawer 3 -->
-    <rect x="6" y="40" width="48" height="12" rx="2" fill="${shade(color1,-12)}" stroke="${shade(color1,-35)}" stroke-width="1"/>
-    <rect x="22" y="45" width="16" height="3" rx="1.5" fill="${shade(color1,-50)}"/>
-    <!-- legs -->
-    <rect x="7" y="60" width="8" height="8" rx="2" fill="${shade(color1,-40)}"/>
-    <rect x="45" y="60" width="8" height="8" rx="2" fill="${shade(color1,-40)}"/>
-    <!-- mirror on top -->
-    <ellipse cx="30" cy="2" rx="12" ry="1" fill="${shade(color1,20)}" opacity="0.4"/>
-  </svg>`;
-}
-
-function svgRug(color1, color2) {
-  return `<svg width="90" height="44" viewBox="0 0 90 44">
-    <ellipse cx="45" cy="22" rx="44" ry="21" fill="${color1}" stroke="${shade(color1,-20)}" stroke-width="2"/>
-    <ellipse cx="45" cy="22" rx="36" ry="16" fill="none" stroke="${color2}" stroke-width="3" opacity="0.7"/>
-    <ellipse cx="45" cy="22" rx="26" ry="11" fill="none" stroke="${color2}" stroke-width="2.5" opacity="0.6"/>
-    <ellipse cx="45" cy="22" rx="16" ry="7" fill="${color2}" opacity="0.35"/>
-    <!-- fringe -->
-    ${Array.from({length:8},(_,i)=>{
-      const x = 4 + i*12;
-      return `<line x1="${x}" y1="22" x2="${x-3}" y2="42" stroke="${shade(color1,-25)}" stroke-width="1.5" opacity="0.6"/>
-              <line x1="${x+3}" y1="22" x2="${x}" y2="43" stroke="${shade(color1,-25)}" stroke-width="1.5" opacity="0.5"/>`;
-    }).join('')}
-  </svg>`;
-}
-
-function svgLamp(color1) {
-  return `<svg width="36" height="80" viewBox="0 0 36 80">
-    <!-- base -->
-    <ellipse cx="18" cy="74" rx="12" ry="5" fill="${shade(color1,-30)}"/>
-    <rect x="12" y="64" width="12" height="12" rx="2" fill="${shade(color1,-20)}"/>
-    <!-- pole -->
-    <rect x="16" y="28" width="4" height="38" rx="2" fill="${shade(color1,-20)}"/>
-    <!-- shade -->
-    <path d="M2 28 L8 8 L28 8 L34 28 Z" fill="${color1}" stroke="${shade(color1,-30)}" stroke-width="1.5"/>
-    <!-- shade glow -->
-    <path d="M5 26 L10 10 L26 10 L31 26 Z" fill="${shade(color1,20)}" opacity="0.3"/>
-    <!-- bulb glow -->
-    <ellipse cx="18" cy="28" rx="8" ry="4" fill="#fffacc" opacity="0.5"/>
-  </svg>`;
-}
-
-function svgVanity(color1) {
-  return `<svg width="64" height="80" viewBox="0 0 64 80">
-    <!-- dresser base -->
-    <rect x="4" y="44" width="56" height="28" rx="3" fill="${color1}" stroke="${shade(color1,-30)}" stroke-width="1.5"/>
-    <!-- drawer -->
-    <rect x="10" y="52" width="44" height="12" rx="2" fill="${shade(color1,-12)}" stroke="${shade(color1,-35)}" stroke-width="1"/>
-    <rect x="26" y="57" width="12" height="2.5" rx="1.2" fill="${shade(color1,-50)}"/>
-    <!-- mirror stand -->
-    <rect x="28" y="22" width="4" height="24" rx="2" fill="${shade(color1,-20)}"/>
-    <!-- mirror frame -->
-    <ellipse cx="32" cy="18" rx="18" ry="22" fill="${color1}" stroke="${shade(color1,-30)}" stroke-width="2.5"/>
-    <!-- mirror glass -->
-    <ellipse cx="32" cy="18" rx="14" ry="18" fill="#d8f0ff"/>
-    <!-- mirror shine -->
-    <ellipse cx="26" cy="10" rx="4" ry="7" fill="white" opacity="0.4" transform="rotate(-15 26 10)"/>
-    <!-- vanity legs -->
-    <rect x="8" y="70" width="6" height="10" rx="2" fill="${shade(color1,-40)}"/>
-    <rect x="50" y="70" width="6" height="10" rx="2" fill="${shade(color1,-40)}"/>
-  </svg>`;
-}
-
-function svgBeanBag(color1) {
-  return `<svg width="60" height="52" viewBox="0 0 60 52">
-    <!-- shadow -->
-    <ellipse cx="30" cy="50" rx="24" ry="4" fill="rgba(0,0,0,0.1)"/>
-    <!-- main bag -->
-    <ellipse cx="30" cy="32" rx="26" ry="22" fill="${color1}" stroke="${shade(color1,-25)}" stroke-width="1.5"/>
-    <!-- top poof -->
-    <ellipse cx="30" cy="18" rx="18" ry="10" fill="${shade(color1,10)}" stroke="${shade(color1,-15)}" stroke-width="1"/>
-    <!-- seam lines -->
-    <path d="M14 24 Q30 20 46 24" fill="none" stroke="${shade(color1,-20)}" stroke-width="1.2" opacity="0.6"/>
-    <path d="M8 34 Q30 30 52 34" fill="none" stroke="${shade(color1,-20)}" stroke-width="1.2" opacity="0.5"/>
-    <!-- tie at top -->
-    <circle cx="30" cy="10" r="3" fill="${shade(color1,-30)}"/>
-  </svg>`;
-}
-
-function svgPlant(color1) {
-  return `<svg width="44" height="64" viewBox="0 0 44 64">
-    <!-- pot -->
-    <path d="M12 44 L14 58 L30 58 L32 44 Z" fill="${color1}" stroke="${shade(color1,-30)}" stroke-width="1.5"/>
-    <rect x="10" y="40" width="24" height="6" rx="2" fill="${shade(color1,-15)}" stroke="${shade(color1,-30)}" stroke-width="1.5"/>
-    <!-- soil -->
-    <ellipse cx="22" cy="40" rx="10" ry="3" fill="#6b4226"/>
-    <!-- stem -->
-    <line x1="22" y1="40" x2="22" y2="22" stroke="#5a8c3a" stroke-width="2.5"/>
-    <!-- leaves -->
-    <ellipse cx="22" cy="18" rx="12" ry="10" fill="#6ab84a" transform="rotate(-15 22 18)"/>
-    <ellipse cx="22" cy="18" rx="12" ry="10" fill="#5aa840" transform="rotate(15 22 18)"/>
-    <ellipse cx="22" cy="14" rx="9" ry="7" fill="#7acc5a" transform="rotate(5 22 14)"/>
-    <!-- small leaves -->
-    <ellipse cx="12" cy="24" rx="7" ry="5" fill="#6ab84a" transform="rotate(-30 12 24)"/>
-    <ellipse cx="32" cy="26" rx="7" ry="5" fill="#5aa840" transform="rotate(25 32 26)"/>
-    <!-- dots/flowers -->
-    <circle cx="22" cy="12" r="3" fill="#ff9ec8"/>
-    <circle cx="16" cy="18" r="2" fill="#ff6eb4"/>
-    <circle cx="28" cy="16" r="2" fill="#ffb347"/>
-  </svg>`;
-}
-
-function svgTV(color1) {
-  return `<svg width="80" height="58" viewBox="0 0 80 58">
-    <!-- stand base -->
-    <rect x="28" y="52" width="24" height="5" rx="2" fill="${shade(color1,-20)}"/>
-    <!-- stand neck -->
-    <rect x="36" y="44" width="8" height="10" rx="1" fill="${shade(color1,-15)}"/>
-    <!-- TV body -->
-    <rect x="2" y="4" width="76" height="42" rx="5" fill="${color1}" stroke="${shade(color1,-30)}" stroke-width="1.5"/>
-    <!-- screen bezel -->
-    <rect x="6" y="7" width="68" height="36" rx="3" fill="#0a0a20"/>
-    <!-- screen content (colorful) -->
-    <rect x="7" y="8" width="66" height="34" rx="2" fill="#1a1a40"/>
-    <rect x="7" y="8" width="66" height="34" rx="2" fill="url(#tvGrad)"/>
-    <defs>
-      <linearGradient id="tvGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" style="stop-color:#1a2060;stop-opacity:1" />
-        <stop offset="50%" style="stop-color:#202870;stop-opacity:1" />
-        <stop offset="100%" style="stop-color:#1a1a50;stop-opacity:1" />
-      </linearGradient>
-    </defs>
-    <!-- screen shine -->
-    <rect x="9" y="10" width="20" height="8" rx="2" fill="white" opacity="0.06"/>
-    <!-- power button -->
-    <circle cx="74" cy="40" r="2" fill="${shade(color1,-40)}"/>
-  </svg>`;
-}
-
-function svgPetBed(color1) {
-  return `<svg width="64" height="38" viewBox="0 0 64 38">
-    <!-- shadow -->
-    <ellipse cx="32" cy="36" rx="28" ry="4" fill="rgba(0,0,0,0.1)"/>
-    <!-- outer bed -->
-    <ellipse cx="32" cy="26" rx="30" ry="14" fill="${color1}" stroke="${shade(color1,-25)}" stroke-width="1.5"/>
-    <!-- inner cushion -->
-    <ellipse cx="32" cy="26" rx="22" ry="9" fill="${shade(color1,12)}" stroke="${shade(color1,-15)}" stroke-width="1"/>
-    <!-- raised back bolster -->
-    <path d="M6 20 Q32 8 58 20 Q32 16 6 20" fill="${shade(color1,-10)}" stroke="${shade(color1,-25)}" stroke-width="1"/>
-    <!-- paw print -->
-    <circle cx="32" cy="26" r="3.5" fill="${shade(color1,-20)}" opacity="0.5"/>
-    <circle cx="26" cy="22" r="2" fill="${shade(color1,-20)}" opacity="0.4"/>
-    <circle cx="38" cy="22" r="2" fill="${shade(color1,-20)}" opacity="0.4"/>
-    <circle cx="29" cy="20" r="1.5" fill="${shade(color1,-20)}" opacity="0.4"/>
-    <circle cx="35" cy="20" r="1.5" fill="${shade(color1,-20)}" opacity="0.4"/>
-  </svg>`;
-}
-
-// ===================================================
-// COLOR UTILITY
-// shade(hex, amount) — darken (negative) or lighten (positive)
-// ===================================================
-function shade(hex, amount) {
-  hex = hex.replace('#','');
-  if(hex.length === 3) hex = hex.split('').map(c=>c+c).join('');
-  let r = parseInt(hex.substr(0,2),16);
-  let g = parseInt(hex.substr(2,2),16);
-  let b = parseInt(hex.substr(4,2),16);
-  r = Math.max(0,Math.min(255, r+amount));
-  g = Math.max(0,Math.min(255, g+amount));
-  b = Math.max(0,Math.min(255, b+amount));
-  return '#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('');
-}
-
-// ===================================================
-// FURNITURE CATALOG
-// ===================================================
-const FURNITURE_CATALOG = [
-  {
-    category: 'Beds & Seating',
-    items: [
-      {
-        id: 'bed', label: 'Bed',
-        variants: [
-          { colors: ['#f06090','#ff9ec8'], label: 'Pink', w: 110, h: 68 },
-          { colors: ['#c8a0f0','#e0c8ff'], label: 'Purple', w: 110, h: 68 },
-          { colors: ['#c0c8d8','#e8eef8'], label: 'Grey', w: 110, h: 68 },
-          { colors: ['#8090c8','#c0d0f8'], label: 'Blue', w: 110, h: 68 },
-        ],
-        svgFn: (v) => svgBed(v.colors[0], v.colors[1]),
-        groundLevel: true,
-      },
-      {
-        id: 'couch', label: 'Couch',
-        variants: [
-          { colors: ['#f06090','#ff9ec8'], label: 'Pink', w: 120, h: 72 },
-          { colors: ['#8898c8','#b0c0e8'], label: 'Blue', w: 120, h: 72 },
-          { colors: ['#c8a060','#e0c090'], label: 'Cream', w: 120, h: 72 },
-          { colors: ['#607080','#8898a8'], label: 'Grey', w: 120, h: 72 },
-        ],
-        svgFn: (v) => svgCouch(v.colors[0], v.colors[1]),
-        groundLevel: true,
-      },
-      {
-        id: 'beanbag', label: 'Bean Bag',
-        variants: [
-          { colors: ['#ff9ec8'], label: 'Pink', w: 80, h: 72 },
-          { colors: ['#c46ef5'], label: 'Purple', w: 80, h: 72 },
-          { colors: ['#60b8d8'], label: 'Blue', w: 80, h: 72 },
-          { colors: ['#f5a030'], label: 'Orange', w: 80, h: 72 },
-        ],
-        svgFn: (v) => svgBeanBag(v.colors[0]),
-        groundLevel: true,
-      },
-    ]
-  },
-  {
-    category: 'Storage & Furniture',
-    items: [
-      {
-        id: 'bookshelf', label: 'Bookshelf',
-        variants: [
-          { colors: ['#c89060'], label: 'Oak', w: 72, h: 100 },
-          { colors: ['#c0c8d8'], label: 'White', w: 72, h: 100 },
-          { colors: ['#806090'], label: 'Purple', w: 72, h: 100 },
-        ],
-        svgFn: (v) => svgBookshelf(v.colors[0]),
-        groundLevel: true,
-      },
-      {
-        id: 'dresser', label: 'Dresser',
-        variants: [
-          { colors: ['#c89060'], label: 'Oak', w: 78, h: 94 },
-          { colors: ['#f0e8f8'], label: 'White', w: 78, h: 94 },
-          { colors: ['#9080b8'], label: 'Purple', w: 78, h: 94 },
-          { colors: ['#809090'], label: 'Grey', w: 78, h: 94 },
-        ],
-        svgFn: (v) => svgDresser(v.colors[0]),
-        groundLevel: true,
-      },
-      {
-        id: 'desk', label: 'Desk',
-        variants: [
-          { colors: ['#c89060'], label: 'Oak', w: 96, h: 68 },
-          { colors: ['#f0f0f0'], label: 'White', w: 96, h: 68 },
-          { colors: ['#4060a0'], label: 'Blue', w: 96, h: 68 },
-        ],
-        svgFn: (v) => svgDesk(v.colors[0]),
-        groundLevel: true,
-      },
-    ]
-  },
-  {
-    category: 'Decor',
-    items: [
-      {
-        id: 'rug', label: 'Rug',
-        variants: [
-          { colors: ['#f06090','#fff0c8'], label: 'Pink', w: 120, h: 60 },
-          { colors: ['#9060c0','#f0c8ff'], label: 'Purple', w: 120, h: 60 },
-          { colors: ['#4080c0','#c8e8ff'], label: 'Blue', w: 120, h: 60 },
-          { colors: ['#50a860','#d0f0c0'], label: 'Green', w: 120, h: 60 },
-        ],
-        svgFn: (v) => svgRug(v.colors[0], v.colors[1]),
-        groundLevel: false,
-        floorItem: true,
-        zOffset: 5,
-      },
-      {
-        id: 'plant', label: 'Plant',
-        variants: [
-          { colors: ['#ff9ec8'], label: 'Pink Pot', w: 56, h: 84 },
-          { colors: ['#b890d8'], label: 'Purple Pot', w: 56, h: 84 },
-          { colors: ['#c8a060'], label: 'Clay Pot', w: 56, h: 84 },
-        ],
-        svgFn: (v) => svgPlant(v.colors[0]),
-        groundLevel: true,
-      },
-      {
-        id: 'lamp', label: 'Lamp',
-        variants: [
-          { colors: ['#ff9ec8'], label: 'Pink', w: 50, h: 110 },
-          { colors: ['#f5e880'], label: 'Yellow', w: 50, h: 110 },
-          { colors: ['#a0c0e8'], label: 'Blue', w: 50, h: 110 },
-          { colors: ['#f0f0f0'], label: 'White', w: 50, h: 110 },
-        ],
-        svgFn: (v) => svgLamp(v.colors[0]),
-        groundLevel: true,
-      },
-      {
-        id: 'vanity', label: 'Vanity',
-        variants: [
-          { colors: ['#f8e8ff'], label: 'White', w: 84, h: 110 },
-          { colors: ['#c89060'], label: 'Oak', w: 84, h: 110 },
-          { colors: ['#f06090'], label: 'Pink', w: 84, h: 110 },
-        ],
-        svgFn: (v) => svgVanity(v.colors[0]),
-        groundLevel: true,
-      },
-      {
-        id: 'tv', label: 'TV',
-        variants: [
-          { colors: ['#282830'], label: 'Black', w: 108, h: 80 },
-          { colors: ['#c0c8d8'], label: 'Silver', w: 108, h: 80 },
-          { colors: ['#f06090'], label: 'Pink', w: 108, h: 80 },
-        ],
-        svgFn: (v) => svgTV(v.colors[0]),
-        groundLevel: true,
-      },
-      {
-        id: 'petbed', label: 'Pet Bed',
-        variants: [
-          { colors: ['#ff9ec8'], label: 'Pink', w: 86, h: 52 },
-          { colors: ['#a8c8f8'], label: 'Blue', w: 86, h: 52 },
-          { colors: ['#c0c0c0'], label: 'Grey', w: 86, h: 52 },
-        ],
-        svgFn: (v) => svgPetBed(v.colors[0]),
-        groundLevel: true,
-      },
-    ]
-  }
+// ============================================================
+//  WALL COLORS
+// ============================================================
+const wallColors = [
+  '#ffd6e8','#f8b4d9','#e8d8f8','#d4b8f5','#d6eaff',
+  '#b8d8ff','#d6f5ff','#b8f0e8','#d8f0b8','#fffde0',
+  '#ffe4b8','#ffd0a0','#fff0f0','#f0fff0','#f0f0ff',
+  '#ffffff','#f5f5dc','#e8e0d8','#d0c8c0','#c0c0d8',
+];
+const curtainColors = [
+  '#ff9ec8','#ffb3e6','#c084fc','#818cf8','#67e8f9',
+  '#86efac','#fcd34d','#fb923c','#f87171','#ffffff',
+];
+const floorStyles = [
+  { id:'floor-wood',   label:'Wood' },
+  { id:'floor-carpet', label:'Carpet' },
+  { id:'floor-tiles',  label:'Tiles' },
+  { id:'floor-pink',   label:'Pink' },
+  { id:'floor-grass',  label:'Grass' },
+  { id:'floor-stone',  label:'Stone' },
 ];
 
-// ===================================================
-// THEMES
-// ===================================================
-const THEMES = [
-  {
-    name: 'Pink Dream',
-    desc: 'Pink walls, pink carpet, pink everything!',
-    wallColor: '#ffd6e8',
-    floorType: 'pink-carpet',
-    curtainColor: '#ff9ec8',
-    swatches: ['#ffd6e8','#ffb8d8','#ff9ec8'],
-    clearFurniture: false,
-  },
-  {
-    name: 'Cozy Cottage',
-    desc: 'Warm beige walls, wood floor, earthy tones',
-    wallColor: '#f5e6c8',
-    floorType: 'wood',
-    curtainColor: '#f8c8a0',
-    swatches: ['#f5e6c8','#c8843c','#f8c8a0'],
-    clearFurniture: false,
-  },
-  {
-    name: 'Modern Chic',
-    desc: 'Grey walls, tile floor, clean and crisp',
-    wallColor: '#e0e0e0',
-    floorType: 'tiles',
-    curtainColor: '#c8c8c8',
-    swatches: ['#e0e0e0','#f0f0f0','#c8c8c8'],
-    clearFurniture: false,
-  },
-  {
-    name: 'Ocean Vibes',
-    desc: 'Light blue walls, wood floor, breezy feel',
-    wallColor: '#c8dff8',
-    floorType: 'wood',
-    curtainColor: '#a8d8f8',
-    swatches: ['#c8dff8','#c8843c','#a8d8f8'],
-    clearFurniture: false,
-  },
-  {
-    name: 'Lavender Garden',
-    desc: 'Lavender walls, carpet, dreamy and soft',
-    wallColor: '#f0d0f8',
-    floorType: 'carpet',
-    curtainColor: '#d4a0f8',
-    swatches: ['#f0d0f8','#e8d0f8','#d4a0f8'],
-    clearFurniture: false,
-  },
+// ============================================================
+//  THEMES
+// ============================================================
+const themes = [
+  { name:'Dreamy Pink', desc:'Soft pinks and purples', wall:'#ffd6e8', floor:'floor-carpet', curtain:'#ff9ec8', dots:['#ffd6e8','#f8b4d9','#e8d8f8'] },
+  { name:'Ocean Breeze', desc:'Cool blues and teals', wall:'#d6eaff', floor:'floor-tiles', curtain:'#80d8ff', dots:['#d6eaff','#b8d8ff','#67e8f9'] },
+  { name:'Sunshine', desc:'Warm yellows and oranges', wall:'#fffde0', floor:'floor-wood', curtain:'#fcd34d', dots:['#fffde0','#ffe4b8','#fcd34d'] },
+  { name:'Forest', desc:'Greens and natural tones', wall:'#d8f0b8', floor:'floor-grass', curtain:'#86efac', dots:['#d8f0b8','#b8f0e8','#86efac'] },
+  { name:'Lavender', desc:'Soft purples everywhere', wall:'#e8d8f8', floor:'floor-carpet', curtain:'#c084fc', dots:['#e8d8f8','#d4b8f5','#c084fc'] },
+  { name:'Mint Fresh', desc:'Clean greens and white', wall:'#d6f5ff', floor:'floor-tiles', curtain:'#67e8f9', dots:['#d6f5ff','#b8f0e8','#67e8f9'] },
 ];
 
-// ===================================================
-// TRACK SELECTED VARIANT PER FURNITURE TYPE
-// ===================================================
-const selectedVariants = {};
-FURNITURE_CATALOG.forEach(cat => cat.items.forEach(item => {
-  selectedVariants[item.id] = 0;
-}));
+// ============================================================
+//  FURNITURE DEFINITIONS  (SVGs, 64x64 viewbox)
+// ============================================================
+const furnitureDefs = {
+  bedroom: [
+    { id:'bed', label:'Bed', w:110, h:80, svg: `<svg viewBox="0 0 110 80" xmlns="http://www.w3.org/2000/svg"><rect x="5" y="30" width="100" height="45" rx="4" fill="#e8a0c0"/><rect x="5" y="20" width="100" height="16" rx="4" fill="#c86090"/><rect x="5" y="30" width="28" height="40" rx="3" fill="#f0c0d8"/><rect x="77" y="30" width="28" height="40" rx="3" fill="#f0c0d8"/><rect x="8" y="22" width="22" height="12" rx="3" fill="#f5d0e8"/><rect x="80" y="22" width="22" height="12" rx="3" fill="#f5d0e8"/><rect x="5" y="68" width="14" height="8" rx="2" fill="#b05080"/><rect x="91" y="68" width="14" height="8" rx="2" fill="#b05080"/></svg>` },
+    { id:'dresser', label:'Dresser', w:70, h:75, svg: `<svg viewBox="0 0 70 75" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="8" width="62" height="62" rx="4" fill="#d4a060"/><rect x="8" y="12" width="54" height="18" rx="3" fill="#e8c080"/><rect x="8" y="34" width="54" height="18" rx="3" fill="#e8c080"/><rect x="8" y="56" width="54" height="10" rx="3" fill="#e8c080"/><circle cx="35" cy="21" r="3" fill="#a07040"/><circle cx="35" cy="43" r="3" fill="#a07040"/><circle cx="35" cy="61" r="3" fill="#a07040"/><rect x="12" y="70" width="10" height="5" rx="2" fill="#b08040"/><rect x="48" y="70" width="10" height="5" rx="2" fill="#b08040"/></svg>` },
+    { id:'desk', label:'Desk', w:90, h:60, svg: `<svg viewBox="0 0 90 60" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="28" width="82" height="10" rx="3" fill="#e0b870"/><rect x="4" y="38" width="82" height="6" rx="2" fill="#c89050"/><rect x="6" y="44" width="12" height="14" rx="2" fill="#c89050"/><rect x="72" y="44" width="12" height="14" rx="2" fill="#c89050"/><rect x="22" y="10" width="28" height="22" rx="3" fill="#c0d8f8"/><rect x="22" y="10" width="28" height="3" rx="1" fill="#909090"/><rect x="52" y="20" width="16" height="10" rx="2" fill="#f8f0e0"/><rect x="54" y="10" width="8" height="12" rx="1" fill="#e8d0b0"/></svg>` },
+    { id:'bookshelf', label:'Bookshelf', w:60, h:90, svg: `<svg viewBox="0 0 60 90" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="52" height="82" rx="3" fill="#c89050"/><rect x="8" y="8" width="44" height="18" rx="2" fill="#f0e0c0"/><rect x="8" y="30" width="44" height="18" rx="2" fill="#f0e0c0"/><rect x="8" y="52" width="44" height="18" rx="2" fill="#f0e0c0"/><rect x="8" y="74" width="44" height="8" rx="2" fill="#f0e0c0"/><rect x="10" y="10" width="8" height="14" rx="1" fill="#e05050"/><rect x="20" y="10" width="6" height="14" rx="1" fill="#5080e0"/><rect x="28" y="10" width="9" height="14" rx="1" fill="#50c050"/><rect x="39" y="10" width="7" height="14" rx="1" fill="#e0a030"/><rect x="10" y="32" width="7" height="14" rx="1" fill="#a050c0"/><rect x="19" y="32" width="10" height="14" rx="1" fill="#40b0b0"/><rect x="31" y="32" width="6" height="14" rx="1" fill="#e06060"/><rect x="39" y="32" width="9" height="14" rx="1" fill="#60a060"/></svg>` },
+    { id:'lamp', label:'Lamp', w:40, h:70, svg: `<svg viewBox="0 0 40 70" xmlns="http://www.w3.org/2000/svg"><polygon points="8,30 32,30 26,8 14,8" fill="#f8e060"/><polygon points="8,30 32,30 26,8 14,8" fill="rgba(255,220,0,0.3)"/><line x1="20" y1="30" x2="20" y2="55" stroke="#c0a060" stroke-width="3"/><ellipse cx="20" cy="56" rx="14" ry="5" fill="#c0a060"/><ellipse cx="20" cy="9" rx="3" ry="2" fill="#e8d080"/></svg>` },
+    { id:'vanity', label:'Vanity', w:70, h:85, svg: `<svg viewBox="0 0 70 85" xmlns="http://www.w3.org/2000/svg"><rect x="8" y="38" width="54" height="32" rx="3" fill="#e8c8e8"/><rect x="12" y="42" width="46" height="24" rx="2" fill="#f0d8f0"/><circle cx="35" cy="20" r="18" fill="none" stroke="#c8a0c8" stroke-width="4"/><ellipse cx="35" cy="20" rx="15" ry="15" fill="#d8f8ff" fill-opacity="0.6"/><rect x="33" y="34" width="4" height="8" fill="#c8a0c8"/><circle cx="28" cy="54" r="3" fill="#b080b0"/><circle cx="42" cy="54" r="3" fill="#b080b0"/><rect x="8" y="70" width="10" height="15" rx="2" fill="#d0a8d0"/><rect x="52" y="70" width="10" height="15" rx="2" fill="#d0a8d0"/></svg>` },
+    { id:'rug', label:'Rug', w:120, h:70, svg: `<svg viewBox="0 0 120 70" xmlns="http://www.w3.org/2000/svg"><ellipse cx="60" cy="35" rx="56" ry="31" fill="#e080c0"/><ellipse cx="60" cy="35" rx="46" ry="24" fill="#f0a0d0"/><ellipse cx="60" cy="35" rx="34" ry="17" fill="#e080c0"/><ellipse cx="60" cy="35" rx="20" ry="10" fill="#f5b8dc"/></svg>` },
+    { id:'beanbag', label:'Bean Bag', w:65, h:60, svg: `<svg viewBox="0 0 65 60" xmlns="http://www.w3.org/2000/svg"><ellipse cx="32" cy="40" rx="28" ry="16" fill="#c060c0"/><ellipse cx="32" cy="30" rx="24" ry="22" fill="#d880d8"/><ellipse cx="32" cy="22" rx="18" ry="14" fill="#e8a0e8"/></svg>` },
+    { id:'wardrobe', label:'Wardrobe', w:80, h:95, svg: `<svg viewBox="0 0 80 95" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="72" height="86" rx="4" fill="#d4a060"/><line x1="40" y1="6" x2="40" y2="88" stroke="#b08040" stroke-width="3"/><rect x="8" y="8" width="28" height="76" rx="2" fill="#e8c080" fill-opacity="0.5"/><rect x="44" y="8" width="28" height="76" rx="2" fill="#e8c080" fill-opacity="0.5"/><circle cx="34" cy="46" r="3.5" fill="#907030"/><circle cx="46" cy="46" r="3.5" fill="#907030"/><rect x="4" y="88" width="72" height="7" rx="2" fill="#b08040"/></svg>` },
+    { id:'nightstand', label:'Nightstand', w:45, h:50, svg: `<svg viewBox="0 0 45 50" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="14" width="37" height="32" rx="3" fill="#d4a060"/><rect x="8" y="18" width="29" height="12" rx="2" fill="#e8c080"/><rect x="8" y="34" width="29" height="8" rx="2" fill="#e8c080"/><circle cx="22" cy="24" r="2.5" fill="#907030"/><rect x="4" y="8" width="37" height="8" rx="2" fill="#c89050"/><rect x="10" y="46" width="8" height="4" rx="1" fill="#b08040"/><rect x="27" y="46" width="8" height="4" rx="1" fill="#b08040"/></svg>` },
+    { id:'plant', label:'Plant', w:40, h:60, svg: `<svg viewBox="0 0 40 60" xmlns="http://www.w3.org/2000/svg"><rect x="12" y="42" width="16" height="14" rx="3" fill="#c87840"/><ellipse cx="20" cy="32" rx="14" ry="16" fill="#50c060"/><ellipse cx="12" cy="22" rx="8" ry="10" fill="#60d070"/><ellipse cx="28" cy="22" rx="8" ry="10" fill="#60d070"/><ellipse cx="20" cy="16" rx="7" ry="9" fill="#70e080"/></svg>` },
+    { id:'fairy-lights', label:'Fairy Lights', w:130, h:30, svg: `<svg viewBox="0 0 130 30" xmlns="http://www.w3.org/2000/svg"><path d="M5,8 Q20,18 35,8 Q50,18 65,8 Q80,18 95,8 Q110,18 125,8" stroke="#c0a060" stroke-width="1.5" fill="none"/><circle cx="20" cy="16" r="4" fill="#fff060"/><circle cx="35" cy="8" r="3" fill="#ff9060"/><circle cx="50" cy="16" r="4" fill="#60c0ff"/><circle cx="65" cy="8" r="3" fill="#ff60a0"/><circle cx="80" cy="16" r="4" fill="#a0ff60"/><circle cx="95" cy="8" r="3" fill="#fff060"/><circle cx="110" cy="16" r="4" fill="#ff9060"/></svg>` },
+  ],
+  living: [
+    { id:'couch', label:'Couch', w:130, h:70, svg: `<svg viewBox="0 0 130 70" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="30" width="122" height="36" rx="5" fill="#7090e0"/><rect x="4" y="30" width="24" height="36" rx="5" fill="#5070c0"/><rect x="102" y="30" width="24" height="36" rx="5" fill="#5070c0"/><rect x="4" y="16" width="122" height="18" rx="5" fill="#5070c0"/><rect x="10" y="32" width="38" height="28" rx="4" fill="#8098e8"/><rect x="52" y="32" width="26" height="28" rx="4" fill="#8098e8"/><rect x="82" y="32" width="38" height="28" rx="4" fill="#8098e8"/><rect x="4" y="64" width="14" height="6" rx="2" fill="#4060a0"/><rect x="112" y="64" width="14" height="6" rx="2" fill="#4060a0"/></svg>` },
+    { id:'armchair', label:'Armchair', w:70, h:65, svg: `<svg viewBox="0 0 70 65" xmlns="http://www.w3.org/2000/svg"><rect x="8" y="28" width="54" height="32" rx="4" fill="#8060d0"/><rect x="4" y="28" width="14" height="28" rx="4" fill="#6040b0"/><rect x="52" y="28" width="14" height="28" rx="4" fill="#6040b0"/><rect x="8" y="16" width="54" height="16" rx="4" fill="#6040b0"/><rect x="12" y="30" width="46" height="24" rx="3" fill="#9878d8"/><rect x="10" y="56" width="12" height="9" rx="2" fill="#5030a0"/><rect x="48" y="56" width="12" height="9" rx="2" fill="#5030a0"/></svg>` },
+    { id:'coffee-table', label:'Coffee Table', w:90, h:45, svg: `<svg viewBox="0 0 90 45" xmlns="http://www.w3.org/2000/svg"><rect x="8" y="16" width="74" height="12" rx="3" fill="#d4a060"/><rect x="4" y="12" width="82" height="8" rx="3" fill="#e8c080"/><rect x="10" y="28" width="10" height="16" rx="2" fill="#c89050"/><rect x="70" y="28" width="10" height="16" rx="2" fill="#c89050"/><circle cx="40" cy="16" r="5" fill="#f0d8b0" fill-opacity="0.6"/></svg>` },
+    { id:'tv-stand', label:'TV + Stand', w:100, h:80, svg: `<svg viewBox="0 0 100 80" xmlns="http://www.w3.org/2000/svg"><rect x="6" y="4" width="88" height="52" rx="5" fill="#303030"/><rect x="10" y="8" width="80" height="44" rx="3" fill="#1a1a2e"/><rect x="12" y="10" width="76" height="40" rx="2" fill="#0d1b2a" fill-opacity="0.8"/><ellipse cx="50" cy="30" rx="20" ry="12" fill="#1a3a5c" fill-opacity="0.5"/><rect x="44" y="56" width="12" height="8" fill="#404040"/><rect x="20" y="64" width="60" height="12" rx="3" fill="#505050"/><rect x="24" y="67" width="16" height="6" rx="2" fill="#606060"/><rect x="44" y="67" width="12" height="6" rx="2" fill="#606060"/><rect x="60" y="67" width="16" height="6" rx="2" fill="#606060"/></svg>` },
+    { id:'bookshelf', label:'Bookshelf', w:60, h:90, svg: `<svg viewBox="0 0 60 90" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="52" height="82" rx="3" fill="#c89050"/><rect x="8" y="8" width="44" height="18" rx="2" fill="#f0e0c0"/><rect x="8" y="30" width="44" height="18" rx="2" fill="#f0e0c0"/><rect x="8" y="52" width="44" height="18" rx="2" fill="#f0e0c0"/><rect x="8" y="74" width="44" height="8" rx="2" fill="#f0e0c0"/><rect x="10" y="10" width="8" height="14" rx="1" fill="#e05050"/><rect x="20" y="10" width="6" height="14" rx="1" fill="#5080e0"/><rect x="28" y="10" width="9" height="14" rx="1" fill="#50c050"/><rect x="39" y="10" width="7" height="14" rx="1" fill="#e0a030"/><rect x="10" y="32" width="7" height="14" rx="1" fill="#a050c0"/><rect x="19" y="32" width="10" height="14" rx="1" fill="#40b0b0"/><rect x="31" y="32" width="6" height="14" rx="1" fill="#e06060"/><rect x="39" y="32" width="9" height="14" rx="1" fill="#60a060"/></svg>` },
+    { id:'floor-lamp', label:'Floor Lamp', w:38, h:80, svg: `<svg viewBox="0 0 38 80" xmlns="http://www.w3.org/2000/svg"><polygon points="6,32 32,32 27,10 11,10" fill="#f8e060"/><line x1="19" y1="32" x2="19" y2="68" stroke="#a09060" stroke-width="3"/><ellipse cx="19" cy="69" rx="16" ry="6" fill="#c0a060"/><circle cx="19" cy="11" r="3" fill="#ffe060"/></svg>` },
+    { id:'rug', label:'Rug', w:130, h:80, svg: `<svg viewBox="0 0 130 80" xmlns="http://www.w3.org/2000/svg"><ellipse cx="65" cy="40" rx="60" ry="36" fill="#6080e0"/><ellipse cx="65" cy="40" rx="50" ry="28" fill="#8098e8"/><ellipse cx="65" cy="40" rx="36" ry="20" fill="#6080e0"/><ellipse cx="65" cy="40" rx="22" ry="12" fill="#90a8f0"/></svg>` },
+    { id:'fireplace', label:'Fireplace', w:80, h:75, svg: `<svg viewBox="0 0 80 75" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="10" width="72" height="60" rx="3" fill="#808080"/><rect x="14" y="18" width="52" height="44" rx="3" fill="#404040"/><path d="M22,58 Q30,30 40,40 Q50,30 58,58 Z" fill="#ff6020"/><path d="M26,58 Q32,38 40,46 Q48,38 54,58 Z" fill="#ffa020"/><path d="M30,58 Q36,44 40,50 Q44,44 50,58 Z" fill="#ffe060"/><rect x="4" y="8" width="72" height="8" rx="2" fill="#606060"/><rect x="0" y="4" width="80" height="8" rx="3" fill="#707070"/></svg>` },
+    { id:'plant', label:'Plant', w:40, h:60, svg: `<svg viewBox="0 0 40 60" xmlns="http://www.w3.org/2000/svg"><rect x="12" y="42" width="16" height="14" rx="3" fill="#c87840"/><ellipse cx="20" cy="32" rx="14" ry="16" fill="#50c060"/><ellipse cx="12" cy="22" rx="8" ry="10" fill="#60d070"/><ellipse cx="28" cy="22" rx="8" ry="10" fill="#60d070"/><ellipse cx="20" cy="16" rx="7" ry="9" fill="#70e080"/></svg>` },
+    { id:'side-table', label:'Side Table', w:45, h:45, svg: `<svg viewBox="0 0 45 45" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="14" width="37" height="8" rx="3" fill="#e8c080"/><rect x="8" y="22" width="8" height="20" rx="2" fill="#c89050"/><rect x="29" y="22" width="8" height="20" rx="2" fill="#c89050"/><circle cx="22" cy="12" r="5" fill="#f0d8b0" fill-opacity="0.6"/></svg>` },
+    { id:'curtains', label:'Curtains', w:100, h:80, svg: `<svg viewBox="0 0 100 80" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="0" width="100" height="5" rx="2" fill="#907040"/><rect x="0" y="0" width="34" height="75" rx="4" fill="#ff9ec8" clip-path="polygon(0 0,100% 0,80% 100%,0 100%)"/><rect x="66" y="0" width="34" height="75" rx="4" fill="#ff9ec8" clip-path="polygon(0 0,100% 0,100% 100%,20% 100%)"/><rect x="34" y="0" width="32" height="75" fill="#c8e8ff" fill-opacity="0.4"/></svg>` },
+  ],
+  kitchen: [
+    { id:'counter', label:'Counter', w:120, h:60, svg: `<svg viewBox="0 0 120 60" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="16" width="112" height="40" rx="3" fill="#e0e0d0"/><rect x="4" y="8" width="112" height="12" rx="3" fill="#f0f0e0"/><rect x="10" y="20" width="26" height="32" rx="2" fill="#d0d0c0"/><rect x="42" y="20" width="26" height="32" rx="2" fill="#d0d0c0"/><rect x="74" y="20" width="26" height="32" rx="2" fill="#d0d0c0"/><circle cx="23" cy="36" r="2" fill="#909090"/><circle cx="55" cy="36" r="2" fill="#909090"/><circle cx="87" cy="36" r="2" fill="#909090"/></svg>` },
+    { id:'fridge', label:'Fridge', w:55, h:95, svg: `<svg viewBox="0 0 55 95" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="47" height="86" rx="4" fill="#e8f0f8"/><rect x="4" y="4" width="47" height="38" rx="4" fill="#d8e8f8"/><rect x="4" y="40" width="47" height="50" rx="4" fill="#e8f0f8"/><line x1="4" y1="42" x2="51" y2="42" stroke="#c0d0e0" stroke-width="1.5"/><rect x="42" y="20" width="5" height="12" rx="2" fill="#a0b0c0"/><rect x="42" y="56" width="5" height="16" rx="2" fill="#a0b0c0"/><rect x="12" y="8" width="24" height="4" rx="1" fill="#c0d0e0"/></svg>` },
+    { id:'stove', label:'Stove', w:70, h:75, svg: `<svg viewBox="0 0 70 75" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="20" width="62" height="50" rx="4" fill="#d0d0d0"/><rect x="4" y="4" width="62" height="20" rx="3" fill="#e0e0e0"/><rect x="10" y="24" width="50" height="38" rx="3" fill="#c0c0c0"/><circle cx="22" cy="30" r="8" fill="#404040"/><circle cx="22" cy="30" r="5" fill="#303030"/><circle cx="22" cy="30" r="2" fill="#ff6020"/><circle cx="48" cy="30" r="8" fill="#404040"/><circle cx="48" cy="30" r="5" fill="#303030"/><circle cx="48" cy="30" r="2" fill="#ff6020"/><circle cx="22" cy="50" r="8" fill="#404040"/><circle cx="22" cy="50" r="5" fill="#303030"/><circle cx="48" cy="50" r="8" fill="#404040"/><circle cx="48" cy="50" r="5" fill="#303030"/><rect x="12" y="6" width="18" height="8" rx="2" fill="#c8c8c8"/></svg>` },
+    { id:'island', label:'Kitchen Island', w:100, h:65, svg: `<svg viewBox="0 0 100 65" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="18" width="92" height="44" rx="4" fill="#d4c090"/><rect x="0" y="10" width="100" height="12" rx="3" fill="#e8d4a8"/><rect x="10" y="22" width="26" height="36" rx="2" fill="#c8b080"/><rect x="42" y="22" width="16" height="36" rx="2" fill="#c8b080"/><rect x="64" y="22" width="22" height="36" rx="2" fill="#c8b080"/><circle cx="23" cy="40" r="2" fill="#9a8060"/><circle cx="50" cy="40" r="2" fill="#9a8060"/><circle cx="75" cy="40" r="2" fill="#9a8060"/></svg>` },
+    { id:'table-chairs', label:'Table + Chairs', w:100, h:80, svg: `<svg viewBox="0 0 100 80" xmlns="http://www.w3.org/2000/svg"><rect x="22" y="26" width="56" height="34" rx="4" fill="#e8c880"/><rect x="24" y="24" width="52" height="6" rx="2" fill="#f0d898"/><rect x="22" y="22" width="14" height="36" rx="3" fill="#c8a060" fill-opacity="0.7"/><rect x="64" y="22" width="14" height="36" rx="3" fill="#c8a060" fill-opacity="0.7"/><rect x="22" y="58" width="8" height="14" rx="2" fill="#c8a060"/><rect x="70" y="58" width="8" height="14" rx="2" fill="#c8a060"/><rect x="22" y="8" width="8" height="18" rx="2" fill="#c8a060"/><rect x="70" y="8" width="8" height="18" rx="2" fill="#c8a060"/></svg>` },
+    { id:'microwave', label:'Microwave', w:60, h:42, svg: `<svg viewBox="0 0 60 42" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="6" width="52" height="32" rx="4" fill="#e0e0e0"/><rect x="8" y="10" width="34" height="24" rx="3" fill="#404040"/><rect x="10" y="12" width="30" height="20" rx="2" fill="#303030"/><circle cx="49" cy="18" r="3.5" fill="#c0c0c0"/><circle cx="49" cy="28" r="3.5" fill="#c0c0c0"/><rect x="10" y="20" width="12" height="4" fill="#ff8020" fill-opacity="0.3"/></svg>` },
+    { id:'sink', label:'Sink', w:65, h:55, svg: `<svg viewBox="0 0 65 55" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="16" width="57" height="35" rx="3" fill="#d0d8d0"/><rect x="8" y="20" width="49" height="26" rx="3" fill="#b8d0e8"/><rect x="4" y="10" width="57" height="10" rx="3" fill="#e0e8e0"/><rect x="28" y="4" width="9" height="14" rx="3" fill="#c0c8c0"/><circle cx="32" cy="4" r="3" fill="#a0a8a0"/><ellipse cx="32" cy="34" rx="6" ry="4" fill="#90b0c8" fill-opacity="0.5"/></svg>` },
+    { id:'fruit-bowl', label:'Fruit Bowl', w:50, h:38, svg: `<svg viewBox="0 0 50 38" xmlns="http://www.w3.org/2000/svg"><ellipse cx="25" cy="30" rx="20" ry="6" fill="#d4a060"/><path d="M8,28 Q10,14 25,12 Q40,14 42,28 Z" fill="#e8c080"/><circle cx="18" cy="18" r="6" fill="#e05050"/><circle cx="28" cy="16" r="5" fill="#f0a020"/><circle cx="34" cy="20" r="4" fill="#f0e020"/><ellipse cx="22" cy="22" r="3" fill="#50c060"/></svg>` },
+    { id:'plant', label:'Plant', w:35, h:52, svg: `<svg viewBox="0 0 35 52" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="36" width="15" height="12" rx="3" fill="#c87840"/><ellipse cx="17" cy="28" rx="12" ry="14" fill="#50c060"/><ellipse cx="10" cy="18" rx="7" ry="9" fill="#60d070"/><ellipse cx="24" cy="18" rx="7" ry="9" fill="#60d070"/><ellipse cx="17" cy="12" rx="6" ry="8" fill="#70e080"/></svg>` },
+  ],
+  bathroom: [
+    { id:'bathtub', label:'Bathtub', w:110, h:55, svg: `<svg viewBox="0 0 110 55" xmlns="http://www.w3.org/2000/svg"><rect x="6" y="14" width="98" height="36" rx="18" fill="#e8f4ff"/><rect x="6" y="14" width="98" height="36" rx="18" fill="none" stroke="#b0d0e8" stroke-width="4"/><rect x="6" y="20" width="98" height="4" fill="#c8e4f4"/><rect x="4" y="10" width="16" height="10" rx="3" fill="#d0d8e0"/><rect x="90" y="10" width="16" height="10" rx="3" fill="#d0d8e0"/><rect x="46" y="4" width="18" height="12" rx="4" fill="#c0c8d0"/><circle cx="55" cy="10" r="3" fill="#a0a8b0"/><rect x="6" y="48" width="14" height="6" rx="2" fill="#c0c8d0"/><rect x="90" y="48" width="14" height="6" rx="2" fill="#c0c8d0"/></svg>` },
+    { id:'shower', label:'Shower', w:65, h:80, svg: `<svg viewBox="0 0 65 80" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="57" height="72" rx="4" fill="#e0f4ff" fill-opacity="0.7" stroke="#b0d0e8" stroke-width="3"/><rect x="4" y="60" width="57" height="16" rx="4" fill="#c8e4f4"/><rect x="28" y="4" width="8" height="28" rx="3" fill="#d0d8e0"/><ellipse cx="32" cy="12" rx="10" ry="8" fill="#b8c8d8"/><circle cx="28" cy="34" r="3" fill="#a0b0c0"/><line x1="26" y1="38" x2="20" y2="50" stroke="#a0c8e0" stroke-width="1.5"/><line x1="29" y1="38" x2="26" y2="52" stroke="#a0c8e0" stroke-width="1.5"/><line x1="32" y1="38" x2="32" y2="52" stroke="#a0c8e0" stroke-width="1.5"/><line x1="35" y1="38" x2="38" y2="52" stroke="#a0c8e0" stroke-width="1.5"/></svg>` },
+    { id:'toilet', label:'Toilet', w:50, h:70, svg: `<svg viewBox="0 0 50 70" xmlns="http://www.w3.org/2000/svg"><rect x="8" y="4" width="34" height="22" rx="4" fill="#f0f0f0" stroke="#d0d0d0" stroke-width="2"/><ellipse cx="25" cy="48" rx="20" ry="18" fill="#f0f0f0" stroke="#d0d0d0" stroke-width="2"/><ellipse cx="25" cy="45" rx="16" ry="14" fill="#e0f4ff"/><rect x="8" y="26" width="34" height="8" rx="2" fill="#d8d8d8"/><rect x="20" y="64" width="10" height="6" fill="#d0d0d0"/></svg>` },
+    { id:'sink-bath', label:'Sink', w:55, h:60, svg: `<svg viewBox="0 0 55 60" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="22" width="47" height="12" rx="3" fill="#d8d8d8"/><rect x="6" y="4" width="43" height="22" rx="4" fill="#e8e8e8"/><rect x="8" y="6" width="39" height="18" rx="3" fill="#e0f4ff"/><rect x="8" y="34" width="39" height="24" rx="3" fill="#d0d0d0"/><rect x="22" y="4" width="5" height="8" rx="2" fill="#c0c8d0"/><circle cx="24" cy="4" r="2.5" fill="#a0a8b0"/><ellipse cx="27" cy="16" rx="5" ry="4" fill="#b0cce0" fill-opacity="0.5"/></svg>` },
+    { id:'mirror', label:'Mirror', w:50, h:65, svg: `<svg viewBox="0 0 50 65" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="42" height="52" rx="6" fill="#c8d8e8" stroke="#a0b8c8" stroke-width="4"/><rect x="8" y="8" width="34" height="44" rx="4" fill="#d8f0ff" fill-opacity="0.8"/><ellipse cx="20" cy="26" rx="6" ry="8" fill="rgba(255,255,255,0.3)"/><rect x="18" y="58" width="14" height="6" rx="2" fill="#a0b8c8"/></svg>` },
+    { id:'towel-rack', label:'Towel Rack', w:60, h:50, svg: `<svg viewBox="0 0 60 50" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="14" width="52" height="5" rx="2" fill="#c0c8d0"/><rect x="4" y="26" width="52" height="5" rx="2" fill="#c0c8d0"/><rect x="4" y="10" width="8" height="30" rx="3" fill="#d0d8e0"/><rect x="48" y="10" width="8" height="30" rx="3" fill="#d0d8e0"/><rect x="12" y="15" width="18" height="12" rx="2" fill="#ff9ec8" fill-opacity="0.7"/><rect x="32" y="15" width="18" height="12" rx="2" fill="#80d8ff" fill-opacity="0.7"/><rect x="12" y="27" width="36" height="8" rx="2" fill="#f0f0f0" fill-opacity="0.5"/></svg>` },
+    { id:'bath-mat', label:'Bath Mat', w:80, h:40, svg: `<svg viewBox="0 0 80 40" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="8" width="72" height="26" rx="6" fill="#80d8ff"/><rect x="8" y="12" width="64" height="18" rx="4" fill="#a0e8ff"/><line x1="16" y1="8" x2="16" y2="34" stroke="rgba(255,255,255,0.5)" stroke-width="2"/><line x1="24" y1="8" x2="24" y2="34" stroke="rgba(255,255,255,0.5)" stroke-width="2"/><line x1="32" y1="8" x2="32" y2="34" stroke="rgba(255,255,255,0.5)" stroke-width="2"/><line x1="40" y1="8" x2="40" y2="34" stroke="rgba(255,255,255,0.5)" stroke-width="2"/><line x1="48" y1="8" x2="48" y2="34" stroke="rgba(255,255,255,0.5)" stroke-width="2"/><line x1="56" y1="8" x2="56" y2="34" stroke="rgba(255,255,255,0.5)" stroke-width="2"/><line x1="64" y1="8" x2="64" y2="34" stroke="rgba(255,255,255,0.5)" stroke-width="2"/></svg>` },
+    { id:'plant-bath', label:'Plant', w:35, h:52, svg: `<svg viewBox="0 0 35 52" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="36" width="15" height="12" rx="3" fill="#c87840"/><ellipse cx="17" cy="28" rx="12" ry="14" fill="#50c060"/><ellipse cx="10" cy="18" rx="7" ry="9" fill="#60d070"/><ellipse cx="24" cy="18" rx="7" ry="9" fill="#60d070"/><ellipse cx="17" cy="12" rx="6" ry="8" fill="#70e080"/></svg>` },
+    { id:'shelf', label:'Shelf', w:70, h:45, svg: `<svg viewBox="0 0 70 45" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="20" width="62" height="8" rx="3" fill="#d0d8e0"/><rect x="4" y="16" width="62" height="6" rx="2" fill="#e0e8f0"/><rect x="4" y="12" width="8" height="30" rx="2" fill="#d0d8e0"/><rect x="58" y="12" width="8" height="30" rx="2" fill="#d0d8e0"/><rect x="12" y="6" width="12" height="14" rx="4" fill="#80d8ff" fill-opacity="0.7"/><rect x="28" y="10" width="8" height="10" rx="3" fill="#f0c0e0" fill-opacity="0.8"/><rect x="40" y="8" width="10" height="12" rx="3" fill="#ffe080" fill-opacity="0.8"/><ellipse cx="55" cy="12" rx="5" ry="8" fill="#80d8c8" fill-opacity="0.8"/></svg>` },
+  ],
+  garden: [
+    { id:'flower-bed', label:'Flower Bed', w:90, h:50, svg: `<svg viewBox="0 0 90 50" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="28" width="82" height="18" rx="4" fill="#8B4513" fill-opacity="0.7"/><circle cx="18" cy="24" r="6" fill="#ff6060"/><circle cx="12" cy="22" r="4" fill="#ff9060" fill-opacity="0.8"/><circle cx="24" cy="22" r="4" fill="#ff6090" fill-opacity="0.8"/><line x1="18" y1="28" x2="18" y2="38" stroke="#50a030" stroke-width="2"/><circle cx="36" cy="22" r="7" fill="#f0e020"/><circle cx="30" cy="20" r="4" fill="#f8f060" fill-opacity="0.8"/><circle cx="42" cy="20" r="4" fill="#f0c020" fill-opacity="0.8"/><line x1="36" y1="28" x2="36" y2="38" stroke="#50a030" stroke-width="2"/><circle cx="56" cy="20" r="6" fill="#ff80c0"/><line x1="56" y1="26" x2="56" y2="38" stroke="#50a030" stroke-width="2"/><circle cx="72" cy="22" r="6" fill="#a060f0"/><circle cx="66" cy="20" r="4" fill="#c090ff" fill-opacity="0.8"/><line x1="72" y1="28" x2="72" y2="38" stroke="#50a030" stroke-width="2"/></svg>` },
+    { id:'tree', label:'Tree', w:70, h:100, svg: `<svg viewBox="0 0 70 100" xmlns="http://www.w3.org/2000/svg"><rect x="28" y="68" width="14" height="28" rx="3" fill="#8B5E3C"/><ellipse cx="35" cy="55" rx="28" ry="32" fill="#3a8c28"/><ellipse cx="35" cy="40" rx="22" ry="26" fill="#4aa030"/><ellipse cx="35" cy="28" rx="16" ry="20" fill="#5ab838"/><circle cx="28" cy="38" r="4" fill="#ff4040" fill-opacity="0.7"/><circle cx="42" cy="44" r="4" fill="#ff4040" fill-opacity="0.7"/><circle cx="35" cy="32" r="3" fill="#ff4040" fill-opacity="0.7"/></svg>` },
+    { id:'bench', label:'Garden Bench', w:90, h:55, svg: `<svg viewBox="0 0 90 55" xmlns="http://www.w3.org/2000/svg"><rect x="6" y="22" width="78" height="8" rx="3" fill="#c89050"/><rect x="6" y="32" width="78" height="6" rx="2" fill="#b07840"/><rect x="6" y="10" width="78" height="14" rx="4" fill="#d4a060"/><rect x="8" y="38" width="10" height="14" rx="2" fill="#a07030"/><rect x="72" y="38" width="10" height="14" rx="2" fill="#a07030"/><rect x="38" y="38" width="14" height="10" rx="2" fill="#a07030"/></svg>` },
+    { id:'fountain', label:'Fountain', w:70, h:80, svg: `<svg viewBox="0 0 70 80" xmlns="http://www.w3.org/2000/svg"><ellipse cx="35" cy="68" rx="30" ry="10" fill="#80b8d8"/><rect x="28" y="40" width="14" height="28" rx="3" fill="#a0b8c8"/><ellipse cx="35" cy="42" rx="20" ry="8" fill="#90c8e0"/><ellipse cx="35" cy="42" rx="16" ry="6" fill="#a8d8f0"/><path d="M35,40 Q30,28 35,20 Q40,28 35,40" fill="#80c8e8" fill-opacity="0.8"/><path d="M35,40 Q25,32 20,22" stroke="#a0d8f0" stroke-width="2" fill="none"/><path d="M35,40 Q45,32 50,22" stroke="#a0d8f0" stroke-width="2" fill="none"/></svg>` },
+    { id:'swing', label:'Swing Set', w:80, h:90, svg: `<svg viewBox="0 0 80 90" xmlns="http://www.w3.org/2000/svg"><line x1="8" y1="10" x2="72" y2="10" stroke="#8B5E3C" stroke-width="5"/><line x1="8" y1="10" x2="8" y2="80" stroke="#8B5E3C" stroke-width="4"/><line x1="72" y1="10" x2="72" y2="80" stroke="#8B5E3C" stroke-width="4"/><line x1="28" y1="10" x2="24" y2="52" stroke="#c0a060" stroke-width="2"/><line x1="52" y1="10" x2="56" y2="52" stroke="#c0a060" stroke-width="2"/><rect x="20" y="52" width="40" height="7" rx="3" fill="#c89050"/></svg>` },
+    { id:'trampoline', label:'Trampoline', w:90, h:55, svg: `<svg viewBox="0 0 90 55" xmlns="http://www.w3.org/2000/svg"><ellipse cx="45" cy="30" rx="40" ry="14" fill="#e8e0d0" stroke="#c0b8a8" stroke-width="2"/><ellipse cx="45" cy="28" rx="34" ry="10" fill="#60c0a0"/><rect x="8" y="30" width="8" height="22" rx="2" fill="#808080" transform="rotate(-10,12,30)"/><rect x="74" y="30" width="8" height="22" rx="2" fill="#808080" transform="rotate(10,78,30)"/></svg>` },
+    { id:'shed', label:'Shed', w:80, h:80, svg: `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><rect x="8" y="36" width="64" height="40" rx="2" fill="#c8a060"/><polygon points="4,36 76,36 64,12 16,12" fill="#a06030"/><rect x="30" y="52" width="20" height="24" rx="2" fill="#8B5E3C"/><rect x="24" y="42" width="14" height="12" rx="2" fill="#c8d8e8"/><rect x="42" y="42" width="14" height="12" rx="2" fill="#c8d8e8"/><circle cx="39" cy="64" r="2" fill="#806040"/></svg>` },
+    { id:'path-stones', label:'Pathway', w:80, h:40, svg: `<svg viewBox="0 0 80 40" xmlns="http://www.w3.org/2000/svg"><ellipse cx="14" cy="20" rx="10" ry="7" fill="#c0b8a8"/><ellipse cx="40" cy="20" rx="10" ry="7" fill="#b8b0a0"/><ellipse cx="66" cy="20" rx="10" ry="7" fill="#c0b8a8"/><ellipse cx="27" cy="30" rx="8" ry="6" fill="#b0a898"/><ellipse cx="53" cy="10" rx="8" ry="6" fill="#b8b0a0"/></svg>` },
+    { id:'bird-bath', label:'Bird Bath', w:45, h:65, svg: `<svg viewBox="0 0 45 65" xmlns="http://www.w3.org/2000/svg"><ellipse cx="22" cy="28" rx="18" ry="8" fill="#c8d8e8" stroke="#a0b8c8" stroke-width="2"/><ellipse cx="22" cy="28" rx="14" ry="5" fill="#a8c8e0"/><rect x="18" y="34" width="8" height="24" rx="3" fill="#a0a8b0"/><ellipse cx="22" cy="60" rx="14" ry="5" fill="#909898"/></svg>` },
+    { id:'grass-patch', label:'Grass', w:100, h:50, svg: `<svg viewBox="0 0 100 50" xmlns="http://www.w3.org/2000/svg"><ellipse cx="50" cy="34" rx="46" ry="14" fill="#60c040"/><path d="M10,34 Q12,18 14,34" stroke="#40a020" stroke-width="2" fill="none"/><path d="M20,34 Q22,14 24,34" stroke="#50b030" stroke-width="2" fill="none"/><path d="M30,34 Q32,20 34,34" stroke="#40a020" stroke-width="2" fill="none"/><path d="M44,34 Q46,16 48,34" stroke="#50b030" stroke-width="2" fill="none"/><path d="M56,34 Q58,18 60,34" stroke="#40a020" stroke-width="2" fill="none"/><path d="M68,34 Q70,22 72,34" stroke="#50b030" stroke-width="2" fill="none"/><path d="M80,34 Q82,16 84,34" stroke="#40a020" stroke-width="2" fill="none"/></svg>` },
+  ],
+};
 
-// ===================================================
-// BUILD FURNITURE SIDEBAR
-// ===================================================
-function buildFurnitureSidebar() {
-  const container = document.getElementById('furniture-list');
-  container.innerHTML = '';
-  FURNITURE_CATALOG.forEach(cat => {
-    const title = document.createElement('div');
-    title.className = 'furniture-category-title';
-    title.textContent = cat.category;
-    container.appendChild(title);
+// Presets for color popup
+const colorPresets = [
+  '#ff9ec8','#c084fc','#818cf8','#67e8f9','#86efac',
+  '#fcd34d','#fb923c','#f87171','#ffffff','#000000',
+  '#c8a060','#808080','#ff6eb4','#9b59b6','#3498db',
+  '#27ae60','#e74c3c','#f39c12','#1abc9c','#2c3e50',
+];
 
-    const grid = document.createElement('div');
-    grid.className = 'furniture-grid';
+// ============================================================
+//  INIT
+// ============================================================
+function init() {
+  buildWallColors();
+  buildFloorStyles();
+  buildCurtainColors();
+  buildThemes();
+  buildFurniturePanel('bedroom');
+  buildColorPopupPresets();
+  buildOutsideControls();
+  loadRoomState();
+  renderHouse();
+}
 
-    cat.items.forEach(item => {
-      const div = document.createElement('div');
-      div.className = 'furniture-item';
-      div.id = 'fi-' + item.id;
-      div.setAttribute('draggable', 'false');
+function buildWallColors() {
+  const g = document.getElementById('wall-colors');
+  wallColors.forEach(c => {
+    const d = document.createElement('div');
+    d.className = 'color-swatch';
+    d.style.background = c;
+    d.onclick = () => { setWallColor(c); document.querySelectorAll('#wall-colors .color-swatch').forEach(s=>s.classList.remove('selected')); d.classList.add('selected'); };
+    g.appendChild(d);
+  });
+}
 
-      const varIdx = selectedVariants[item.id];
-      const variant = item.variants[varIdx];
-      const svgW = Math.round(variant.w * 0.5);
-      const svgH = Math.round(variant.h * 0.5);
+function buildCurtainColors() {
+  const g = document.getElementById('curtain-colors');
+  curtainColors.forEach(c => {
+    const d = document.createElement('div');
+    d.className = 'color-swatch';
+    d.style.background = c;
+    d.onclick = () => { setCurtainColor(c); document.querySelectorAll('#curtain-colors .color-swatch').forEach(s=>s.classList.remove('selected')); d.classList.add('selected'); };
+    g.appendChild(d);
+  });
+}
 
-      // Scale SVG preview
-      div.innerHTML = `
-        <div style="width:${svgW}px;height:${svgH}px;overflow:hidden;display:flex;align-items:center;justify-content:center;">
-          <div style="transform:scale(0.5);transform-origin:center center;width:${variant.w}px;height:${variant.h}px;display:flex;align-items:center;justify-content:center;">
-            ${item.svgFn(variant)}
-          </div>
-        </div>
-        <div class="item-label">${item.label}</div>
-        <div class="variant-dots" id="vd-${item.id}">
-          ${item.variants.map((v,i)=>`<div class="vdot ${i===varIdx?'active':''}" style="background:${v.colors[0]}" data-item="${item.id}" data-idx="${i}" onclick="setVariant('${item.id}',${i},event)" title="${v.label}"></div>`).join('')}
-        </div>`;
+function buildFloorStyles() {
+  const g = document.getElementById('floor-styles');
+  floorStyles.forEach(fs => {
+    const d = document.createElement('div');
+    d.className = 'floor-style-btn';
+    d.textContent = fs.label;
+    d.dataset.id = fs.id;
+    d.onclick = () => { setFloorStyle(fs.id); document.querySelectorAll('.floor-style-btn').forEach(b=>b.classList.remove('selected')); d.classList.add('selected'); };
+    g.appendChild(d);
+  });
+}
 
-      div.onclick = (e) => {
-        if(e.target.classList.contains('vdot')) return;
-        addFurnitureToRoom(item.id);
-      };
+function buildThemes() {
+  const g = document.getElementById('themes-list');
+  themes.forEach(t => {
+    const d = document.createElement('div');
+    d.className = 'theme-btn';
+    d.innerHTML = `<div class="theme-name">${t.name}</div><div class="theme-desc">${t.desc}</div><div class="theme-dots">${t.dots.map(c=>`<div class="tdot" style="background:${c}"></div>`).join('')}</div>`;
+    d.onclick = () => applyTheme(t);
+    g.appendChild(d);
+  });
+}
 
-      grid.appendChild(div);
+function buildFurniturePanel(roomType) {
+  const panel = document.getElementById('panel-furniture');
+  panel.innerHTML = '';
+  const items = furnitureDefs[roomType] || [];
+  const title = document.createElement('div');
+  title.className = 'furniture-cat-title';
+  title.textContent = roomType.charAt(0).toUpperCase() + roomType.slice(1) + ' Furniture';
+  panel.appendChild(title);
+  const grid = document.createElement('div');
+  grid.className = 'furniture-grid';
+  items.forEach(item => {
+    const d = document.createElement('div');
+    d.className = 'furniture-item';
+    d.innerHTML = `${item.svg.replace('<svg', `<svg width="54" height="54" style="max-width:100%;max-height:54px"`).replace(/viewBox="[^"]*"/, `viewBox="0 0 ${item.w} ${item.h}"`)}<div class="item-label">${item.label}</div>`;
+    d.addEventListener('mousedown', e => { e.preventDefault(); spawnItem(item, e); });
+    d.addEventListener('touchstart', e => { e.preventDefault(); spawnItemTouch(item, e); }, {passive:false});
+    panel.appendChild(d);
+  });
+  panel.appendChild(grid);
+}
+
+function buildColorPopupPresets() {
+  const g = document.getElementById('popup-presets');
+  colorPresets.forEach(c => {
+    const d = document.createElement('div');
+    d.className = 'preset-swatch';
+    d.style.background = c;
+    d.onclick = () => {
+      document.querySelectorAll('.preset-swatch').forEach(s=>s.classList.remove('selected'));
+      d.classList.add('selected');
+      document.getElementById('color-picker-input').value = rgbToHex(c) || c;
+    };
+    g.appendChild(d);
+  });
+}
+
+function buildOutsideControls() {
+  const extWallColors = ['#f5deb3','#ffd6e8','#e8f0ff','#fffde8','#d4c8b8','#ffffff','#e8d8c0','#c8d8c0'];
+  const extRoofColors = ['#c0392b','#8B4513','#404040','#c8a060','#6b8e6b','#2c3e50','#e0a030','#9b59b6'];
+  const extDoorColors = ['#8B4513','#c0392b','#2c3e50','#27ae60','#3498db','#f39c12','#ffffff','#404040'];
+  const extCurtainColors = ['#ff9ec8','#c084fc','#67e8f9','#fcd34d','#86efac','#ffffff','#f87171','#818cf8'];
+
+  buildExtSwatches('ext-wall-colors', extWallColors, 'wallColor');
+  buildExtSwatches('ext-roof-colors', extRoofColors, 'roofColor');
+  buildExtSwatches('ext-door-colors', extDoorColors, 'doorColor');
+  buildExtSwatches('ext-curtain-colors', extCurtainColors, 'curtainColor');
+}
+
+function buildExtSwatches(id, colors, prop) {
+  const g = document.getElementById(id);
+  colors.forEach((c,i) => {
+    const d = document.createElement('div');
+    d.className = 'ext-swatch' + (extState[prop] === c ? ' selected' : '');
+    d.style.background = c;
+    d.onclick = () => {
+      extState[prop] = c;
+      document.querySelectorAll(`#${id} .ext-swatch`).forEach(s=>s.classList.remove('selected'));
+      d.classList.add('selected');
+      renderHouse();
+    };
+    g.appendChild(d);
+  });
+}
+
+// ============================================================
+//  ROOM STATE
+// ============================================================
+function getRoomState() {
+  return roomState[currentFloor][currentRoom];
+}
+
+function loadRoomState() {
+  const st = getRoomState();
+  const def = roomDefaults[currentRoom];
+  const wallColor = st.wallColor || def.wallColor;
+  const floorClass = st.floorClass || def.floorClass;
+  const curtainColor = st.curtainColor || def.curtainColor;
+
+  document.getElementById('room-wall').style.backgroundColor = wallColor;
+  const fl = document.getElementById('room-floor');
+  fl.className = '';
+  fl.classList.add('floor-' + floorClass.replace('floor-',''), floorClass);
+  fl.id = 'room-floor';
+  document.getElementById('curtain-l').style.backgroundColor = curtainColor;
+  document.getElementById('curtain-r').style.backgroundColor = curtainColor;
+
+  // Remove old items
+  document.querySelectorAll('.placed-item').forEach(el=>el.remove());
+  selectedEl = null;
+  updateDeleteBtn();
+
+  // Restore items
+  st.items.forEach(itemData => {
+    restoreItem(itemData);
+  });
+}
+
+function saveCurrentItems() {
+  const st = getRoomState();
+  st.items = [];
+  document.querySelectorAll('.placed-item').forEach(el => {
+    st.items.push({
+      id: el.dataset.id,
+      label: el.dataset.label,
+      w: parseInt(el.dataset.w),
+      h: parseInt(el.dataset.h),
+      svgHtml: el.dataset.svgHtml,
+      left: parseInt(el.style.left),
+      top: parseInt(el.style.top),
+      color: el.dataset.color || null,
+      hue: el.dataset.hue || null,
     });
-
-    container.appendChild(grid);
   });
+  // save wall/floor/curtain
+  st.wallColor = document.getElementById('room-wall').style.backgroundColor;
+  st.floorClass = document.getElementById('room-floor').className.split(' ').find(c=>c.startsWith('floor-')) || 'floor-wood';
+  st.curtainColor = document.getElementById('curtain-l').style.backgroundColor;
 }
 
-function setVariant(itemId, idx, e) {
-  e.stopPropagation();
-  selectedVariants[itemId] = idx;
-  // Refresh the furniture item preview
-  const cat = FURNITURE_CATALOG.find(c=>c.items.find(i=>i.id===itemId));
-  const item = cat.items.find(i=>i.id===itemId);
-  const variant = item.variants[idx];
-  const svgW = Math.round(variant.w * 0.5);
-  const svgH = Math.round(variant.h * 0.5);
-
-  const div = document.getElementById('fi-' + itemId);
-  div.innerHTML = `
-    <div style="width:${svgW}px;height:${svgH}px;overflow:hidden;display:flex;align-items:center;justify-content:center;">
-      <div style="transform:scale(0.5);transform-origin:center center;width:${variant.w}px;height:${variant.h}px;display:flex;align-items:center;justify-content:center;">
-        ${item.svgFn(variant)}
-      </div>
-    </div>
-    <div class="item-label">${item.label}</div>
-    <div class="variant-dots" id="vd-${itemId}">
-      ${item.variants.map((v,i)=>`<div class="vdot ${i===idx?'active':''}" style="background:${v.colors[0]}" data-item="${itemId}" data-idx="${i}" onclick="setVariant('${itemId}',${i},event)" title="${v.label}"></div>`).join('')}
-    </div>`;
-
-  div.onclick = (ev) => {
-    if(ev.target.classList.contains('vdot')) return;
-    addFurnitureToRoom(itemId);
-  };
+// ============================================================
+//  SWITCHING
+// ============================================================
+function switchRoom(roomType, tabEl) {
+  if (roomType === currentRoom) return;
+  saveCurrentItems();
+  currentRoom = roomType;
+  document.querySelectorAll('.room-tab').forEach(t=>t.classList.remove('active'));
+  tabEl.classList.add('active');
+  buildFurniturePanel(roomType);
+  loadRoomState();
 }
 
-// ===================================================
-// BUILD THEMES SIDEBAR
-// ===================================================
-function buildThemesSidebar() {
-  const container = document.getElementById('theme-grid');
-  THEMES.forEach(theme => {
-    const div = document.createElement('div');
-    div.className = 'theme-btn';
-    div.innerHTML = `
-      <div class="theme-name">${theme.name}</div>
-      <div class="theme-desc">${theme.desc}</div>
-      <div class="theme-swatches">
-        ${theme.swatches.map(s=>`<div class="theme-dot" style="background:${s}"></div>`).join('')}
-      </div>`;
-    div.onclick = () => applyTheme(theme);
-    container.appendChild(div);
-  });
+function switchFloor(floor) {
+  if (floor === currentFloor) return;
+  saveCurrentItems();
+  currentFloor = floor;
+  document.querySelectorAll('.floor-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('fbtn-'+floor).classList.add('active');
+  loadRoomState();
 }
 
-// ===================================================
-// ADD FURNITURE TO ROOM
-// ===================================================
-function addFurnitureToRoom(itemId) {
-  const cat = FURNITURE_CATALOG.find(c=>c.items.find(i=>i.id===itemId));
-  const item = cat.items.find(i=>i.id===itemId);
-  const varIdx = selectedVariants[itemId];
-  const variant = item.variants[varIdx];
+// ============================================================
+//  ROOM CUSTOMIZATION
+// ============================================================
+function setWallColor(c) {
+  document.getElementById('room-wall').style.backgroundColor = c;
+}
+
+function setFloorStyle(cls) {
+  const fl = document.getElementById('room-floor');
+  fl.className = cls;
+  fl.id = 'room-floor';
+}
+
+function setCurtainColor(c) {
+  document.getElementById('curtain-l').style.backgroundColor = c;
+  document.getElementById('curtain-r').style.backgroundColor = c;
+}
+
+function applyTheme(t) {
+  setWallColor(t.wall);
+  setFloorStyle(t.floor);
+  setCurtainColor(t.curtain);
+}
+
+// ============================================================
+//  FURNITURE SPAWNING
+// ============================================================
+function spawnItem(item, e) {
   const room = document.getElementById('room');
+  const rect = room.getBoundingClientRect();
+  const el = createPlacedItem(item);
+  const cx = e.clientX - rect.left - item.w/2;
+  const cy = e.clientY - rect.top - item.h/2;
+  el.style.left = Math.max(0, Math.min(rect.width - item.w, cx)) + 'px';
+  el.style.top  = Math.max(0, Math.min(rect.height - item.h, cy)) + 'px';
+  room.appendChild(el);
+  startDrag(el, e);
+}
 
-  const id = 'item-' + (nextId++);
+function spawnItemTouch(item, e) {
+  const touch = e.touches[0];
+  const room = document.getElementById('room');
+  const rect = room.getBoundingClientRect();
+  const el = createPlacedItem(item);
+  const cx = touch.clientX - rect.left - item.w/2;
+  const cy = touch.clientY - rect.top - item.h/2;
+  el.style.left = Math.max(0, Math.min(rect.width - item.w, cx)) + 'px';
+  el.style.top  = Math.max(0, Math.min(rect.height - item.h, cy)) + 'px';
+  room.appendChild(el);
+  startDragTouch(el, e);
+}
+
+function createPlacedItem(item) {
   const el = document.createElement('div');
   el.className = 'placed-item';
-  el.id = id;
-  el.style.width = variant.w + 'px';
-  el.style.height = variant.h + 'px';
+  el.dataset.id = item.id;
+  el.dataset.label = item.label;
+  el.dataset.w = item.w;
+  el.dataset.h = item.h;
+  // Store raw svg for restoring
+  el.dataset.svgHtml = item.svg;
+  el.style.width = item.w + 'px';
+  el.style.height = item.h + 'px';
+  el.innerHTML = item.svg.replace('<svg', `<svg width="${item.w}" height="${item.h}"`);
+  el.addEventListener('mousedown', e => { e.stopPropagation(); selectItem(el); startDrag(el, e); });
+  el.addEventListener('touchstart', e => { e.stopPropagation(); selectItem(el); startDragTouch(el, e); }, {passive:false});
+  el.addEventListener('dblclick', e => { e.stopPropagation(); openColorPopup(el, e); });
+  return el;
+}
 
-  // Position: center-ish, on floor
-  let x = ROOM_W/2 - variant.w/2 + (Math.random()-0.5)*80;
-  let y;
-
-  if(item.floorItem) {
-    // Rugs sit flat on floor
-    y = FLOOR_Y - variant.h/2 + (item.zOffset||0);
-  } else if(item.groundLevel) {
-    // Items sit on floor
-    y = FLOOR_Y - variant.h + 6;
-  } else {
-    y = FLOOR_Y - variant.h;
+function restoreItem(data) {
+  const room = document.getElementById('room');
+  const el = document.createElement('div');
+  el.className = 'placed-item';
+  el.dataset.id = data.id;
+  el.dataset.label = data.label;
+  el.dataset.w = data.w;
+  el.dataset.h = data.h;
+  el.dataset.svgHtml = data.svgHtml;
+  el.style.width = data.w + 'px';
+  el.style.height = data.h + 'px';
+  el.style.left = data.left + 'px';
+  el.style.top = data.top + 'px';
+  el.innerHTML = data.svgHtml.replace('<svg', `<svg width="${data.w}" height="${data.h}"`);
+  if (data.hue) {
+    el.style.filter = `hue-rotate(${data.hue}deg) saturate(1.3)`;
+    el.dataset.hue = data.hue;
   }
+  el.addEventListener('mousedown', e => { e.stopPropagation(); selectItem(el); startDrag(el, e); });
+  el.addEventListener('touchstart', e => { e.stopPropagation(); selectItem(el); startDragTouch(el, e); }, {passive:false});
+  el.addEventListener('dblclick', e => { e.stopPropagation(); openColorPopup(el, e); });
+  room.appendChild(el);
+}
 
-  x = Math.max(10, Math.min(ROOM_W - variant.w - 10, x));
-  y = Math.max(0, Math.min(ROOM_H - variant.h, y));
+// ============================================================
+//  DRAG
+// ============================================================
+function startDrag(el, e) {
+  dragEl = el;
+  const rect = el.getBoundingClientRect();
+  dragOffX = e.clientX - rect.left;
+  dragOffY = e.clientY - rect.top;
+  el.style.zIndex = 1000;
+}
 
+function startDragTouch(el, e) {
+  const t = e.touches[0];
+  dragEl = el;
+  const rect = el.getBoundingClientRect();
+  dragOffX = t.clientX - rect.left;
+  dragOffY = t.clientY - rect.top;
+  el.style.zIndex = 1000;
+}
+
+document.addEventListener('mousemove', e => {
+  if (!dragEl) return;
+  moveItem(dragEl, e.clientX, e.clientY);
+});
+document.addEventListener('touchmove', e => {
+  if (!dragEl) return;
+  e.preventDefault();
+  moveItem(dragEl, e.touches[0].clientX, e.touches[0].clientY);
+}, {passive:false});
+
+function moveItem(el, cx, cy) {
+  const room = document.getElementById('room');
+  const rect = room.getBoundingClientRect();
+  const w = parseInt(el.dataset.w);
+  const h = parseInt(el.dataset.h);
+  let x = cx - rect.left - dragOffX;
+  let y = cy - rect.top - dragOffY;
+  x = Math.max(0, Math.min(rect.width - w, x));
+  y = Math.max(0, Math.min(rect.height - h, y));
   el.style.left = x + 'px';
   el.style.top = y + 'px';
-  el.innerHTML = item.svgFn(variant);
-
-  // Z-index based on floor position
-  el.style.zIndex = item.floorItem ? 3 : 10;
-
-  // Click to select
-  el.addEventListener('mousedown', (e) => onItemMouseDown(e, el, id));
-  el.addEventListener('touchstart', (e) => onItemTouchStart(e, el, id), { passive: false });
-
-  room.appendChild(el);
-
-  const data = {
-    id, itemId, varIdx,
-    el, item, variant,
-    x, y,
-    w: variant.w, h: variant.h,
-  };
-  placedItems.push(data);
-  selectItem(id);
 }
 
-// ===================================================
-// DRAG LOGIC
-// ===================================================
-let dragging = null;
-let dragOffX = 0, dragOffY = 0;
+document.addEventListener('mouseup', () => { if(dragEl) { dragEl.style.zIndex=''; dragEl=null; } });
+document.addEventListener('touchend', () => { if(dragEl) { dragEl.style.zIndex=''; dragEl=null; } });
 
-function onItemMouseDown(e, el, id) {
-  e.preventDefault();
-  selectItem(id);
-  const room = document.getElementById('room');
-  const rect = room.getBoundingClientRect();
-  dragOffX = e.clientX - rect.left - parseFloat(el.style.left);
-  dragOffY = e.clientY - rect.top - parseFloat(el.style.top);
-  dragging = id;
-
-  const onMove = (ev) => {
-    if(!dragging) return;
-    const data = placedItems.find(p=>p.id===dragging);
-    if(!data) return;
-    const rect2 = room.getBoundingClientRect();
-    let nx = ev.clientX - rect2.left - dragOffX;
-    let ny = ev.clientY - rect2.top - dragOffY;
-    nx = Math.max(10, Math.min(ROOM_W - data.w - 10, nx));
-    ny = Math.max(0, Math.min(ROOM_H - data.h - 4, ny));
-    data.el.style.left = nx + 'px';
-    data.el.style.top = ny + 'px';
-    data.x = nx; data.y = ny;
-  };
-  const onUp = () => {
-    dragging = null;
-    document.removeEventListener('mousemove', onMove);
-    document.removeEventListener('mouseup', onUp);
-  };
-  document.addEventListener('mousemove', onMove);
-  document.addEventListener('mouseup', onUp);
-}
-
-function onItemTouchStart(e, el, id) {
-  e.preventDefault();
-  selectItem(id);
-  const room = document.getElementById('room');
-  const rect = room.getBoundingClientRect();
-  const touch = e.touches[0];
-  dragOffX = touch.clientX - rect.left - parseFloat(el.style.left);
-  dragOffY = touch.clientY - rect.top - parseFloat(el.style.top);
-  dragging = id;
-
-  const onMove = (ev) => {
-    ev.preventDefault();
-    if(!dragging) return;
-    const data = placedItems.find(p=>p.id===dragging);
-    if(!data) return;
-    const rect2 = room.getBoundingClientRect();
-    const t = ev.touches[0];
-    let nx = t.clientX - rect2.left - dragOffX;
-    let ny = t.clientY - rect2.top - dragOffY;
-    nx = Math.max(10, Math.min(ROOM_W - data.w - 10, nx));
-    ny = Math.max(0, Math.min(ROOM_H - data.h - 4, ny));
-    data.el.style.left = nx + 'px';
-    data.el.style.top = ny + 'px';
-    data.x = nx; data.y = ny;
-  };
-  const onUp = () => {
-    dragging = null;
-    document.removeEventListener('touchmove', onMove);
-    document.removeEventListener('touchend', onUp);
-  };
-  document.addEventListener('touchmove', onMove, { passive: false });
-  document.addEventListener('touchend', onUp);
-}
-
-// ===================================================
-// SELECT / DESELECT
-// ===================================================
-function selectItem(id) {
-  // Deselect previous
-  if(selectedItem) {
-    const prev = document.getElementById(selectedItem);
-    if(prev) prev.classList.remove('selected');
-  }
-  selectedItem = id;
-  const el = document.getElementById(id);
-  if(el) el.classList.add('selected');
-  updateDeleteBtn();
-}
-
-// Click on room background = deselect
-document.getElementById('room').addEventListener('mousedown', (e) => {
-  if(e.target === document.getElementById('room') ||
-     e.target === document.getElementById('room-wall') ||
-     e.target === document.getElementById('room-floor')) {
+// Room click deselects
+document.getElementById('room-area')?.addEventListener('mousedown', e => {
+  if (e.target === document.getElementById('room-area') || e.target === document.getElementById('room')) {
     deselectAll();
   }
 });
 
+// ============================================================
+//  SELECTION
+// ============================================================
+function selectItem(el) {
+  deselectAll();
+  el.classList.add('selected');
+  selectedEl = el;
+  updateDeleteBtn();
+}
+
 function deselectAll() {
-  if(selectedItem) {
-    const el = document.getElementById(selectedItem);
-    if(el) el.classList.remove('selected');
-    selectedItem = null;
-    updateDeleteBtn();
-  }
+  document.querySelectorAll('.placed-item.selected').forEach(el=>el.classList.remove('selected'));
+  selectedEl = null;
+  updateDeleteBtn();
+  closeColorPopup();
 }
 
 function updateDeleteBtn() {
   const btn = document.getElementById('btn-delete');
-  if(selectedItem) {
+  const rl = document.getElementById('btn-rotate-l');
+  const rr = document.getElementById('btn-rotate-r');
+  if (selectedEl) {
     btn.classList.add('enabled');
+    rl.classList.add('enabled');
+    rr.classList.add('enabled');
   } else {
     btn.classList.remove('enabled');
+    rl.classList.remove('enabled');
+    rr.classList.remove('enabled');
   }
+}
+
+function rotateSelected(deg) {
+  if (!selectedEl) return;
+  const cur = parseFloat(selectedEl.dataset.rotation || '0');
+  const next = cur + deg;
+  selectedEl.dataset.rotation = next;
+  const hue = selectedEl.dataset.hue || 0;
+  selectedEl.style.filter = hue != 0 ? `hue-rotate(${hue}deg) saturate(1.3)` : '';
+  selectedEl.style.transform = `rotate(${next}deg)`;
 }
 
 function deleteSelected() {
-  if(!selectedItem) return;
-  const idx = placedItems.findIndex(p=>p.id===selectedItem);
-  if(idx !== -1) {
-    placedItems[idx].el.remove();
-    placedItems.splice(idx,1);
-  }
-  selectedItem = null;
+  if (!selectedEl) return;
+  selectedEl.remove();
+  selectedEl = null;
   updateDeleteBtn();
 }
 
-// ===================================================
-// WALL COLOR
-// ===================================================
-function setWallColor(el) {
-  document.querySelectorAll('#wall-colors .color-swatch').forEach(s=>s.classList.remove('selected'));
-  el.classList.add('selected');
-  document.getElementById('room-wall').style.backgroundColor = el.dataset.color;
-}
-
-// ===================================================
-// CURTAIN COLOR
-// ===================================================
-function setCurtainColor(el) {
-  document.querySelectorAll('#curtain-colors .curtain-swatch').forEach(s=>s.classList.remove('selected'));
-  el.classList.add('selected');
-  const c = el.dataset.color;
-  document.getElementById('curtain-left').style.background = c;
-  document.getElementById('curtain-right').style.background = c;
-}
-
-// ===================================================
-// FLOOR TYPE
-// ===================================================
-function setFloor(type, btn) {
-  document.querySelectorAll('.floor-btn').forEach(b=>b.classList.remove('selected'));
-  if(btn) btn.classList.add('selected');
-  const floor = document.getElementById('room-floor');
-  floor.className = 'floor-' + type;
-  floor.id = 'room-floor';
-}
-
-// ===================================================
-// APPLY THEME
-// ===================================================
-function applyTheme(theme) {
-  // Wall color
-  document.getElementById('room-wall').style.backgroundColor = theme.wallColor;
-  document.querySelectorAll('#wall-colors .color-swatch').forEach(s=>{
-    s.classList.toggle('selected', s.dataset.color === theme.wallColor);
-  });
-
-  // Floor
-  const floorBtns = document.querySelectorAll('.floor-btn');
-  floorBtns.forEach(b=>{
-    const isMatch = b.textContent.trim().toLowerCase().replace(' ','') ===
-      theme.floorType.replace('-','');
-    // simpler: match by floor type stored
-  });
-  // Just use setFloor directly
-  const floor = document.getElementById('room-floor');
-  floor.className = 'floor-' + theme.floorType;
-  floor.id = 'room-floor';
-  document.querySelectorAll('.floor-btn').forEach(b=>{
-    b.classList.remove('selected');
-    const span = b.querySelector('span');
-    if(span) {
-      const spanText = span.textContent.toLowerCase().replace(' ','');
-      const themeText = theme.floorType.replace('-','');
-      if(spanText === themeText) b.classList.add('selected');
-    }
-  });
-
-  // Curtains
-  document.getElementById('curtain-left').style.background = theme.curtainColor;
-  document.getElementById('curtain-right').style.background = theme.curtainColor;
-  document.querySelectorAll('#curtain-colors .curtain-swatch').forEach(s=>{
-    s.classList.toggle('selected', s.dataset.color === theme.curtainColor);
-  });
-}
-
-// ===================================================
-// TAB SWITCHING
-// ===================================================
-function switchTab(name) {
-  document.querySelectorAll('.sidebar-tab').forEach(t=>t.classList.remove('active'));
-  document.querySelectorAll('.sidebar-panel').forEach(p=>p.classList.remove('active'));
-  document.getElementById('tab-'+name).classList.add('active');
-  document.getElementById('panel-'+name).classList.add('active');
-}
-
-// ===================================================
-// CLEAR ROOM
-// ===================================================
 function clearRoom() {
-  if(!confirm('Clear all furniture from the room?')) return;
-  placedItems.forEach(p=>p.el.remove());
-  placedItems = [];
-  selectedItem = null;
+  if (!confirm('Clear all furniture from this room?')) return;
+  document.querySelectorAll('.placed-item').forEach(el=>el.remove());
+  selectedEl = null;
   updateDeleteBtn();
 }
 
-// ===================================================
-// SAVE AS IMAGE
-// ===================================================
-async function saveRoom() {
-  const overlay = document.createElement('div');
-  overlay.className = 'saving-overlay';
-  overlay.textContent = '✨ Saving your room... ✨';
-  document.body.appendChild(overlay);
+// ============================================================
+//  COLOR POPUP
+// ============================================================
+let popupTarget = null;
 
-  // Deselect before capture
-  const prevSelected = selectedItem;
-  deselectAll();
+function openColorPopup(el, e) {
+  popupTarget = el;
+  const popup = document.getElementById('color-popup');
+  popup.style.display = 'block';
+  // Position near item
+  const r = el.getBoundingClientRect();
+  let x = r.right + 8;
+  let y = r.top;
+  if (x + 240 > window.innerWidth) x = r.left - 248;
+  if (y + 220 > window.innerHeight) y = window.innerHeight - 230;
+  popup.style.left = Math.max(4, x) + 'px';
+  popup.style.top = Math.max(4, y) + 'px';
 
-  try {
-    const room = document.getElementById('room');
-    const canvas = await html2canvas(room, {
-      backgroundColor: null,
-      scale: 2,
-      useCORS: true,
-      logging: false,
+  const currentHue = parseInt(el.dataset.hue || '0');
+  document.getElementById('color-picker-input').value = '#ff9ec8';
+}
+
+function closeColorPopup() {
+  document.getElementById('color-popup').style.display = 'none';
+  popupTarget = null;
+}
+
+function applyColorFromPicker() {
+  if (!popupTarget) return;
+  const color = document.getElementById('color-picker-input').value;
+  const hue = hexToHueDeg(color);
+  popupTarget.style.filter = `hue-rotate(${hue}deg) saturate(1.4)`;
+  popupTarget.dataset.hue = hue;
+}
+
+function resetItemColor() {
+  if (!popupTarget) return;
+  popupTarget.style.filter = '';
+  delete popupTarget.dataset.hue;
+}
+
+function hexToHueDeg(hex) {
+  const r = parseInt(hex.slice(1,3),16)/255;
+  const g = parseInt(hex.slice(3,5),16)/255;
+  const b = parseInt(hex.slice(5,7),16)/255;
+  const max=Math.max(r,g,b), min=Math.min(r,g,b);
+  let h=0;
+  if(max!==min){
+    const d=max-min;
+    if(max===r) h=(g-b)/d+(g<b?6:0);
+    else if(max===g) h=(b-r)/d+2;
+    else h=(r-g)/d+4;
+    h*=60;
+  }
+  // offset from pink baseline (~340deg)
+  return Math.round(h - 340 + 360) % 360;
+}
+
+function rgbToHex(c) {
+  if (c.startsWith('#')) return c;
+  return null;
+}
+
+// ============================================================
+//  OUTSIDE VIEW
+// ============================================================
+function toggleOutsideView() {
+  const ov = document.getElementById('outside-view');
+  ov.classList.toggle('visible');
+}
+
+function toggleExt(key) {
+  extState[key] = !extState[key];
+  const tog = document.getElementById('tog-'+key);
+  tog.classList.toggle('active', extState[key]);
+  renderHouse();
+}
+
+function renderHouse() {
+  const svg = document.getElementById('house-svg');
+  const W=480, H=400;
+  const wc = extState.wallColor;
+  const rc = extState.roofColor;
+  const dc = extState.doorColor;
+  const cc = extState.curtainColor;
+
+  let parts = [];
+
+  // Sky
+  parts.push(`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#87ceeb"/><stop offset="100%" stop-color="#c8e8ff"/></linearGradient></defs>`);
+  parts.push(`<rect width="${W}" height="${H}" fill="url(#sky)"/>`);
+
+  // Clouds
+  parts.push(`<ellipse cx="80" cy="60" rx="40" ry="18" fill="white" fill-opacity="0.85"/>
+<ellipse cx="110" cy="52" rx="30" ry="16" fill="white" fill-opacity="0.85"/>
+<ellipse cx="55" cy="65" rx="28" ry="14" fill="white" fill-opacity="0.85"/>
+<ellipse cx="340" cy="50" rx="44" ry="18" fill="white" fill-opacity="0.85"/>
+<ellipse cx="375" cy="42" rx="32" ry="16" fill="white" fill-opacity="0.85"/>
+<ellipse cx="315" cy="56" rx="30" ry="14" fill="white" fill-opacity="0.85"/>`);
+
+  // Grass
+  parts.push(`<rect x="0" y="290" width="${W}" height="110" fill="#6ec840"/>`);
+  parts.push(`<rect x="0" y="286" width="${W}" height="12" rx="4" fill="#5ab830"/>`);
+
+  // Fence
+  if (extState.fence) {
+    for (let x=10; x<W; x+=28) {
+      parts.push(`<rect x="${x}" y="268" width="8" height="38" rx="2" fill="#e8e0c8"/>`);
+      parts.push(`<polygon points="${x-2},268 ${x+10},260 ${x+10},268" fill="#d8d0b8"/>`);
+    }
+    parts.push(`<rect x="0" y="278" width="${W}" height="7" rx="2" fill="#e8e0c8"/>`);
+    parts.push(`<rect x="0" y="294" width="${W}" height="7" rx="2" fill="#e8e0c8"/>`);
+  }
+
+  // Flowers
+  if (extState.flowers) {
+    const flowerData = [
+      {x:60,c:'#ff6060'},{x:90,c:'#ffb020'},{x:120,c:'#ff80c0'},
+      {x:340,c:'#a060f0'},{x:370,c:'#ff6060'},{x:400,c:'#f0e020'},
+    ];
+    flowerData.forEach(f=>{
+      parts.push(`<line x1="${f.x}" y1="${300-20}" x2="${f.x}" y2="300" stroke="#50a030" stroke-width="2"/>
+<circle cx="${f.x}" cy="${300-24}" r="6" fill="${f.c}"/>
+<circle cx="${f.x-5}" cy="${300-28}" r="4" fill="${f.c}" fill-opacity="0.7"/>
+<circle cx="${f.x+5}" cy="${300-28}" r="4" fill="${f.c}" fill-opacity="0.7"/>`);
     });
+  }
+
+  // House body
+  const hx=100, hy=150, hw=280, hh=150;
+  parts.push(`<rect x="${hx}" y="${hy}" width="${hw}" height="${hh}" rx="3" fill="${wc}" stroke="#c0b0a0" stroke-width="2"/>`);
+
+  // Roof
+  const ridgeX = hx+hw/2;
+  parts.push(`<polygon points="${hx-14},${hy} ${hx+hw+14},${hy} ${ridgeX},${hy-80}" fill="${rc}"/>
+<polygon points="${hx-14},${hy} ${hx+hw+14},${hy} ${ridgeX},${hy-80}" fill="none" stroke="#909090" stroke-width="2"/>
+<line x1="${ridgeX}" y1="${hy-80}" x2="${ridgeX}" y2="${hy}" stroke="rgba(255,255,255,0.2)" stroke-width="3"/>`);
+
+  // Chimney
+  if (extState.chimney) {
+    parts.push(`<rect x="${ridgeX+40}" y="${hy-100}" width="22" height="50" rx="2" fill="${darken(wc,0.15)}"/>
+<rect x="${ridgeX+36}" y="${hy-104}" width="30" height="10" rx="3" fill="${darken(wc,0.2)}"/>
+<ellipse cx="${ridgeX+51}" cy="${hy-108}" rx="6" ry="4" fill="#606060" fill-opacity="0.6"/>`);
+  }
+
+  // Windows (2)
+  const winW=60, winH=60;
+  [{wx:hx+30, wy:hy+28},{wx:hx+hw-30-winW, wy:hy+28}].forEach(({wx,wy})=>{
+    parts.push(`<rect x="${wx}" y="${wy}" width="${winW}" height="${winH}" rx="3" fill="#c8e8ff" stroke="#c8a060" stroke-width="4"/>
+<line x1="${wx+winW/2}" y1="${wy}" x2="${wx+winW/2}" y2="${wy+winH}" stroke="#c8a060" stroke-width="3"/>
+<line x1="${wx}" y1="${wy+winH/2}" x2="${wx+winW}" y2="${wy+winH/2}" stroke="#c8a060" stroke-width="3"/>
+<rect x="${wx+2}" y="${wy+2}" width="${winW/2-4}" height="${winH/2-4}" fill="${cc}" fill-opacity="0.35"/>
+<rect x="${wx+winW/2+2}" y="${wy+2}" width="${winW/2-4}" height="${winH/2-4}" fill="${cc}" fill-opacity="0.35"/>
+<rect x="${wx}" y="${wy-8}" width="${winW}" height="10" rx="2" fill="#c0a050"/>`);
+  });
+
+  // Door
+  const dw=50, dh=80;
+  const dx = hx+hw/2-dw/2, dy=hy+hh-dh;
+  parts.push(`<rect x="${dx}" y="${dy}" width="${dw}" height="${dh}" rx="4" fill="${dc}" stroke="${darken(dc,0.2)}" stroke-width="2"/>
+<rect x="${dx+4}" y="${dy+4}" width="${dw-8}" height="${dh-40}" rx="3" fill="${lighten(dc,0.2)}" fill-opacity="0.4"/>
+<circle cx="${dx+dw-10}" cy="${dy+dh/2}" r="4" fill="#d4a060"/>
+<rect x="${dx}" y="${dy-10}" width="${dw}" height="14" rx="2" fill="${darken(dc,0.1)}"/>
+<rect x="${dx+4}" y="${dy-8}" width="${dw-8}" height="10" rx="2" fill="#c8e8ff" fill-opacity="0.5"/>`);
+
+  // Pathway
+  for(let i=0;i<4;i++){
+    const py = dy+dh+i*18+8;
+    parts.push(`<ellipse cx="${hx+hw/2}" cy="${py}" rx="20" ry="7" fill="#c8c0b0"/>`);
+  }
+
+  // Mailbox
+  if (extState.mailbox) {
+    parts.push(`<rect x="410" y="264" width="4" height="30" fill="#808070"/>
+<rect x="404" y="252" width="18" height="14" rx="4" fill="#c08040"/>
+<rect x="404" y="252" width="18" height="14" rx="4" fill="none" stroke="#a06030" stroke-width="1.5"/>
+<rect x="404" y="259" width="5" height="7" fill="none" stroke="#a06030" stroke-width="1"/>
+<path d="M404,252 Q413,246 422,252" fill="#b07030"/>`);
+  }
+
+  svg.innerHTML = parts.join('\n');
+}
+
+function darken(hex, amt) {
+  let r=parseInt(hex.slice(1,3),16), g=parseInt(hex.slice(3,5),16), b=parseInt(hex.slice(5,7),16);
+  r=Math.max(0,Math.round(r*(1-amt))); g=Math.max(0,Math.round(g*(1-amt))); b=Math.max(0,Math.round(b*(1-amt)));
+  return '#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('');
+}
+function lighten(hex, amt) {
+  let r=parseInt(hex.slice(1,3),16), g=parseInt(hex.slice(3,5),16), b=parseInt(hex.slice(5,7),16);
+  r=Math.min(255,Math.round(r+(255-r)*amt)); g=Math.min(255,Math.round(g+(255-g)*amt)); b=Math.min(255,Math.round(b+(255-b)*amt));
+  return '#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('');
+}
+
+// ============================================================
+//  SIDEBAR TAB SWITCHING
+// ============================================================
+function showSideTab(name, el) {
+  document.querySelectorAll('.sidebar-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.sidebar-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  el.classList.add('active');
+}
+
+// ============================================================
+//  SAVE
+// ============================================================
+function saveImage() {
+  const room = document.getElementById('room');
+  html2canvas(room, {scale:2, useCORS:true}).then(canvas=>{
     const link = document.createElement('a');
     link.download = 'pennys-room.png';
-    link.href = canvas.toDataURL('image/png');
+    link.href = canvas.toDataURL();
     link.click();
-  } catch(err) {
-    alert('Oops! Could not save image. Try again.');
-    console.error(err);
-  }
-
-  // Re-select
-  if(prevSelected) selectItem(prevSelected);
-
-  setTimeout(() => overlay.remove(), 1800);
+  });
 }
 
-// ===================================================
-// INIT
-// ===================================================
-buildFurnitureSidebar();
-buildThemesSidebar();
+// ============================================================
+//  START
+// ============================================================
+init();
 </script>
 </body>
 </html>
