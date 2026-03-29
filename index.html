@@ -780,8 +780,10 @@ function spawnItem(item, e) {
   const room = document.getElementById('room');
   const rect = room.getBoundingClientRect();
   const el = createPlacedItem(item);
-  const cx = e.clientX - rect.left - item.w/2;
-  const cy = e.clientY - rect.top - item.h/2;
+  // Place on the floor (bottom area of the room)
+  const floorTop = rect.height * 0.72;
+  const cx = rect.width / 2 - item.w / 2;
+  const cy = floorTop + (rect.height * 0.28 / 2) - item.h / 2;
   el.style.left = Math.max(0, Math.min(rect.width - item.w, cx)) + 'px';
   el.style.top  = Math.max(0, Math.min(rect.height - item.h, cy)) + 'px';
   room.appendChild(el);
@@ -793,8 +795,10 @@ function spawnItemTouch(item, e) {
   const room = document.getElementById('room');
   const rect = room.getBoundingClientRect();
   const el = createPlacedItem(item);
-  const cx = touch.clientX - rect.left - item.w/2;
-  const cy = touch.clientY - rect.top - item.h/2;
+  // Place on the floor (bottom area of the room)
+  const floorTop = rect.height * 0.72;
+  const cx = rect.width / 2 - item.w / 2;
+  const cy = floorTop + (rect.height * 0.28 / 2) - item.h / 2;
   el.style.left = Math.max(0, Math.min(rect.width - item.w, cx)) + 'px';
   el.style.top  = Math.max(0, Math.min(rect.height - item.h, cy)) + 'px';
   room.appendChild(el);
